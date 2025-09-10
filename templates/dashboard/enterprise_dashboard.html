@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+
+{% block title %}Enterprise Dashboard - MOAQA{% endblock %}
+
+{% block content %}
+<!-- Dashboard Header -->
+<div class="dashboard-header">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-8">
+                <h1><i class="fas fa-building me-2"></i>{{ enterprise.company_name }}</h1>
+                <p class="mb-0">Manage your job postings and applications</p>
+            </div>
+            <div class="col-md-4 text-end">
+                <a href="{{ url_for('main.create_job') }}" class="btn btn-light btn-lg">
+                    <i class="fas fa-plus me-2"></i>Post New Job
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="container">
+    <div class="row g-4 mb-5">
+        <div class="col-lg-3 col-md-6">
+            <div class="stats-card">
+                <div class="stats-number">{{ jobs|length }}</div>
+                <div class="stats-label">Total Jobs Posted</div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="stats-card">
+                <div class="stats-number">{{ jobs|selectattr('status', 'equalto', 'approved')|list|length }}</div>
+                <div class="stats-label">Active Jobs</div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="stats-card">
+                <div class="stats-number">{{ total_applications }}</div>
+                <div class="stats-label">Total Applications</div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="stats-card">
+                <div class="stats-number">{{ new_applications }}</div>
+                <div class="stats-label">New Applications</div>
+                {% if new_applications > 0 %}
+                <div class="mt-2">
+                    <span class="badge bg-warning">Needs Review</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4><i class="fas fa-rocket me-2"></i>Quick Actions</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-lg-3 col-md-6">
+                            <a href="{{ url_for('main.create_job') }}" class="btn btn-primary w-100">
+                                <i class="fas fa-plus me-2"></i>Post New Job
+                            </a>
+                        </div>
+                        <div class="col-lg-3 col-md-6">
+                            <a href="#active-jobs" class="btn btn-success w-100">
+                                <i class="fas fa-briefcase me-2"></i>Active Jobs
+                            </a>
+                        </div>
+                        <div class="col-lg-3 col-md-6">
+                            <a href="#pending-jobs" class="btn btn-warning w-100">
+                                <i class="fas fa-clock me-2"></i>Pending Approval
+                            </a>
+                        </div>
+                        <div class="col-lg-3 col-md-6">
+                            <a href="{{ url_for('main.jobs') }}" class="btn btn-outline-primary w-100" target="_blank">
+                                <i class="fas fa-external-link-alt me-2"></i>View Public Portal
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Company Profile Summary -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4><i class="fas fa-info-circle me-2"></i>Company Profile</h4>
+                    <button class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-edit me-1"></i>Edit Profile
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Industry:</strong> {{ enterprise.industry or 'Not specified' }}</p>
+                            <p><strong>Contact Person:</strong> {{ enterprise.contact_person }}</p>
+                            <p><strong>Phone:</strong> {{ enterprise.phone or 'Not provided' }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Address:</strong> {{ enterprise.address or 'Not provided' }}</p>
+                            <p><strong>Website:</strong> {{ enterprise.website or 'Not provided' }}</p>
+                            <p><strong>Verification Status:</strong> 
+                                {% if enterprise.is_verified %}
+                                    <span class="badge bg-success">Verified</span>
+                                {% else %}
+                                    <span class="badge bg-warning">Pending Verification</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Job Listings -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4><i class="fas fa-list me-2"></i>Your Job Postings</h4>
+                    <div class="btn-group btn-group-sm">
+                        <button class="btn btn-outline-primary active" data-filter="all">All</button>
+                        <button class="btn btn-outline-success" data-filter="approved">Active</button>
+                        <button class="btn btn-outline-warning" data-filter="pending">Pending</button>
+                        <button class="btn btn-outline-danger" data-filter="rejected">Rejected</button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if jobs %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Job Title</th>
+                                    <th>Location</th>
+                                    <th>Status</th>
+                                    <th>Applications</th>
+                                    <th>Posted Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for job in jobs %}
+                                <tr class="job-row" data-status="{{ job.status }}">
+                                    <td>
+                                        <strong>{{ job.title }}</strong>
+                                        {% if job.job_type %}
+                                        <br><small class="text-muted">{{ job.job_type.title() }}</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ job.location or 'Remote' }}</td>
+                                    <td>
+                                        <span class="status-badge status-{{ job.status }}">
+                                            {{ job.status.title() }}
+                                        </span>
+                                        {% if job.status == 'rejected' and job.rejection_reason %}
+                                        <br><small class="text-danger">{{ job.rejection_reason[:50] }}{% if job.rejection_reason|length > 50 %}...{% endif %}</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-primary">{{ job.applications.count() }}</span>
+                                        {% if job.applications.filter_by(status='new').count() > 0 %}
+                                        <span class="badge bg-warning ms-1">{{ job.applications.filter_by(status='new').count() }} new</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ job.created_at.strftime('%b %d, %Y') }}</td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            {% if job.status == 'approved' %}
+                                            <a href="{{ url_for('main.job_detail', job_id=job.id) }}" 
+                                               class="btn btn-outline-primary" target="_blank" 
+                                               data-bs-toggle="tooltip" title="View Public Page">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            {% endif %}
+                                            <a href="{{ url_for('main.job_applications', job_id=job.id) }}" 
+                                               class="btn btn-outline-info"
+                                               data-bs-toggle="tooltip" title="View Applications">
+                                                <i class="fas fa-users"></i>
+                                            </a>
+                                            <button class="btn btn-outline-secondary"
+                                                    data-bs-toggle="tooltip" title="Edit Job">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-briefcase fa-3x text-muted mb-3"></i>
+                        <h3>No Jobs Posted Yet</h3>
+                        <p class="text-muted mb-4">Start hiring by posting your first job opportunity.</p>
+                        <a href="{{ url_for('main.create_job') }}" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>Post Your First Job
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Job status filter
+    const filterButtons = document.querySelectorAll('[data-filter]');
+    const jobRows = document.querySelectorAll('.job-row');
+    
+    filterButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const filter = this.getAttribute('data-filter');
+            
+            // Update active button
+            filterButtons.forEach(btn => btn.classList.remove('active'));
+            this.classList.add('active');
+            
+            // Filter rows
+            jobRows.forEach(row => {
+                const status = row.getAttribute('data-status');
+                if (filter === 'all' || status === filter) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+    });
+});
+</script>
+{% endblock %}

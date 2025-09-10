@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Job Seeker Registration - MOAQA{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card mt-4">
+                <div class="card-header card-header-gradient text-center">
+                    <h3><i class="fas fa-user-plus me-2"></i>Job Seeker Registration</h3>
+                    <p class="mb-0 opacity-75">Create your profile to start applying for jobs</p>
+                </div>
+                <div class="card-body">
+                    <form method="POST" enctype="multipart/form-data" class="needs-validation" novalidate>
+                        <!-- Account Information -->
+                        <h5 class="mb-3"><i class="fas fa-user me-2"></i>Account Information</h5>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="username" class="form-label">Username</label>
+                                <input type="text" class="form-control" id="username" name="username" required>
+                                <div class="invalid-feedback">Please choose a username.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="email" class="form-label">Email Address</label>
+                                <input type="email" class="form-control" id="email" name="email" required>
+                                <div class="invalid-feedback">Please provide a valid email address.</div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="password" name="password" 
+                                   minlength="8" required>
+                            <div id="passwordStrength"></div>
+                            <div class="invalid-feedback">Password must be at least 8 characters long.</div>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <!-- Personal Information -->
+                        <h5 class="mb-3"><i class="fas fa-id-card me-2"></i>Personal Information</h5>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="full_name" class="form-label">Full Name</label>
+                                <input type="text" class="form-control" id="full_name" name="full_name" required>
+                                <div class="invalid-feedback">Please provide your full name.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="phone" class="form-label">Phone Number</label>
+                                <input type="tel" class="form-control" id="phone" name="phone" required>
+                                <div class="invalid-feedback">Please provide your phone number.</div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="skills" class="form-label">Skills</label>
+                            <textarea class="form-control" id="skills" name="skills" rows="3" 
+                                      placeholder="e.g., Python, JavaScript, Project Management, Communication"></textarea>
+                            <div class="form-text">List your key skills separated by commas</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="education" class="form-label">Education</label>
+                            <textarea class="form-control" id="education" name="education" rows="3" 
+                                      placeholder="e.g., Bachelor's in Computer Science, XYZ University (2020)"></textarea>
+                            <div class="form-text">Describe your educational background</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="experience" class="form-label">Work Experience</label>
+                            <textarea class="form-control" id="experience" name="experience" rows="4" 
+                                      placeholder="Describe your work experience, previous roles, and achievements"></textarea>
+                            <div class="form-text">Briefly describe your work experience</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="resume" class="form-label">Resume Upload</label>
+                            <input type="file" class="form-control" id="resume" name="resume" 
+                                   accept=".pdf,.doc,.docx,.txt">
+                            <div class="form-text">Upload your resume (PDF, DOC, DOCX, or TXT format, max 16MB)</div>
+                            <div id="resumePreview"></div>
+                        </div>
+                        
+                        <div class="form-check mb-4">
+                            <input class="form-check-input" type="checkbox" id="terms" required>
+                            <label class="form-check-label" for="terms">
+                                I agree to the <a href="#" target="_blank">Terms & Conditions</a> and 
+                                <a href="#" target="_blank">Privacy Policy</a>
+                            </label>
+                            <div class="invalid-feedback">You must agree to the terms and conditions.</div>
+                        </div>
+                        
+                        <div class="form-check mb-4">
+                            <input class="form-check-input" type="checkbox" id="notifications">
+                            <label class="form-check-label" for="notifications">
+                                Send me email notifications about new job opportunities
+                            </label>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-user-plus me-2"></i>Create Account
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                <div class="card-footer text-center">
+                    <p class="mb-0">Already have an account? 
+                        <a href="{{ url_for('auth.jobseeker_login') }}" class="text-decoration-none">
+                            Sign in here
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

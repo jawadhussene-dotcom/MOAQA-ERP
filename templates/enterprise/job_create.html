@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block title %}Post a Job - MOAQA{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header card-header-gradient text-center">
+                    <h3><i class="fas fa-plus me-2"></i>Post a New Job</h3>
+                    <p class="mb-0 opacity-75">Find the perfect candidate for your organization</p>
+                </div>
+                <div class="card-body">
+                    <form method="POST" class="needs-validation" novalidate>
+                        <!-- Basic Job Information -->
+                        <h5 class="mb-3"><i class="fas fa-briefcase me-2"></i>Job Information</h5>
+                        
+                        <div class="mb-3">
+                            <label for="title" class="form-label">Job Title</label>
+                            <input type="text" class="form-control" id="title" name="title" required>
+                            <div class="invalid-feedback">Please provide a job title.</div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="location" class="form-label">Location</label>
+                                <input type="text" class="form-control" id="location" name="location" 
+                                       placeholder="e.g., New York, NY or Remote" required>
+                                <div class="invalid-feedback">Please specify the job location.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="job_type" class="form-label">Job Type</label>
+                                <select class="form-control" id="job_type" name="job_type" required>
+                                    <option value="">Select Job Type</option>
+                                    <option value="full-time">Full Time</option>
+                                    <option value="part-time">Part Time</option>
+                                    <option value="contract">Contract</option>
+                                    <option value="remote">Remote</option>
+                                    <option value="internship">Internship</option>
+                                </select>
+                                <div class="invalid-feedback">Please select a job type.</div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="salary_range" class="form-label">Salary Range (Optional)</label>
+                            <input type="text" class="form-control" id="salary_range" name="salary_range" 
+                                   placeholder="e.g., $50,000 - $70,000 per year">
+                            <div class="form-text">Providing salary information helps attract qualified candidates</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="description" class="form-label">Job Description</label>
+                            <textarea class="form-control" id="description" name="description" rows="6" required 
+                                      placeholder="Describe the role, responsibilities, and what makes this position exciting..."></textarea>
+                            <div class="invalid-feedback">Please provide a job description.</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="requirements" class="form-label">Requirements & Qualifications</label>
+                            <textarea class="form-control" id="requirements" name="requirements" rows="5" 
+                                      placeholder="List the required qualifications, experience, education, and skills..."></textarea>
+                            <div class="form-text">Be specific about must-have vs. nice-to-have qualifications</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="skills_required" class="form-label">Key Skills</label>
+                            <input type="text" class="form-control" id="skills_required" name="skills_required" 
+                                   placeholder="e.g., Python, JavaScript, Project Management, Communication">
+                            <div class="form-text">Separate skills with commas. These help candidates find your job</div>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <!-- Application Settings -->
+                        <h5 class="mb-3"><i class="fas fa-cog me-2"></i>Application Settings</h5>
+                        
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="application_type" 
+                                       id="easy_apply" value="easy" checked>
+                                <label class="form-check-label" for="easy_apply">
+                                    <strong>Easy Apply through MOAQA</strong>
+                                    <br><small class="text-muted">Candidates apply directly through our platform with their MOAQA profile</small>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="application_type" 
+                                       id="external_apply" value="external">
+                                <label class="form-check-label" for="external_apply">
+                                    <strong>External Application</strong>
+                                    <br><small class="text-muted">Redirect candidates to your company's application page</small>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3" id="external_url_field" style="display: none;">
+                            <label for="external_apply_url" class="form-label">External Application URL</label>
+                            <input type="url" class="form-control" id="external_apply_url" name="external_apply_url" 
+                                   placeholder="https://yourcompany.com/careers/apply">
+                            <div class="form-text">Enter the full URL where candidates should apply</div>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <!-- Additional Information -->
+                        <h5 class="mb-3"><i class="fas fa-info-circle me-2"></i>Additional Information</h5>
+                        
+                        <div class="alert alert-info">
+                            <i class="fas fa-lightbulb me-2"></i>
+                            <strong>Tips for a great job posting:</strong>
+                            <ul class="mb-0 mt-2">
+                                <li>Be clear and specific about the role and expectations</li>
+                                <li>Highlight what makes your company and position unique</li>
+                                <li>Include growth opportunities and benefits</li>
+                                <li>Use inclusive language to attract diverse candidates</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="form-check mb-4">
+                            <input class="form-check-input" type="checkbox" id="terms" required>
+                            <label class="form-check-label" for="terms">
+                                I confirm that this job posting complies with MOAQA's 
+                                <a href="#" target="_blank">posting guidelines</a> and 
+                                <a href="#" target="_blank">terms of service</a>
+                            </label>
+                            <div class="invalid-feedback">You must agree to the terms.</div>
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{{ url_for('main.enterprise_dashboard') }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times me-2"></i>Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane me-2"></i>Submit for Approval
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                <div class="card-footer text-muted">
+                    <small>
+                        <i class="fas fa-info-circle me-1"></i>
+                        Your job posting will be reviewed by our team and published within 24 hours
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Handle application type toggle
+    const easyApply = document.getElementById('easy_apply');
+    const externalApply = document.getElementById('external_apply');
+    const externalUrlField = document.getElementById('external_url_field');
+    const externalUrlInput = document.getElementById('external_apply_url');
+    
+    function toggleExternalUrl() {
+        if (externalApply.checked) {
+            externalUrlField.style.display = 'block';
+            externalUrlInput.required = true;
+        } else {
+            externalUrlField.style.display = 'none';
+            externalUrlInput.required = false;
+            externalUrlInput.value = '';
+        }
+    }
+    
+    easyApply.addEventListener('change', toggleExternalUrl);
+    externalApply.addEventListener('change', toggleExternalUrl);
+    
+    // Character counter for description
+    const descriptionField = document.getElementById('description');
+    const requirementsField = document.getElementById('requirements');
+    
+    function addCharacterCounter(field, maxLength = 2000) {
+        const counter = document.createElement('div');
+        counter.className = 'form-text text-end';
+        counter.style.fontSize = '0.875rem';
+        field.parentNode.appendChild(counter);
+        
+        function updateCounter() {
+            const remaining = maxLength - field.value.length;
+            counter.textContent = `${field.value.length}/${maxLength} characters`;
+            counter.className = remaining < 100 ? 'form-text text-end text-warning' : 'form-text text-end text-muted';
+        }
+        
+        field.addEventListener('input', updateCounter);
+        updateCounter();
+    }
+    
+    addCharacterCounter(descriptionField);
+    addCharacterCounter(requirementsField);
+});
+</script>
+{% endblock %}
