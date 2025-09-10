@@ -40,69 +40,19 @@ def send_otp_email(email, otp, purpose='login'):
 @auth_bp.route('/superadmin/login', methods=['GET', 'POST'])
 def superadmin_login():
     if request.method == 'POST':
-        step = request.form.get('step', '1')
+        email = request.form['email']
+        password = request.form['password']
         
-        if step == '1':
-            # Step 1: Email and password verification
-            email = request.form['email']
-            password = request.form['password']
-            
-            user = User.query.filter_by(email=email, user_type='superadmin').first()
-            
-            if user and user.active and check_password_hash(user.password_hash, password):
-                # Generate and send OTP
-                otp = generate_otp()
-                expires_at = datetime.utcnow() + timedelta(minutes=10)
-                
-                # Delete old OTP tokens
-                OTPToken.query.filter_by(user_id=user.id, purpose='login').delete()
-                
-                # Create new OTP token
-                otp_token = OTPToken(
-                    user_id=user.id,
-                    token=otp,
-                    purpose='login',
-                    expires_at=expires_at
-                )
-                db.session.add(otp_token)
-                db.session.commit()
-                
-                if send_otp_email(email, otp):
-                    flash('OTP sent to your email. Please verify to complete login.', 'info')
-                    return render_template('auth/superadmin_login.html', step=2, email=email)
-                else:
-                    flash('Failed to send OTP. Please try again.', 'error')
-            else:
-                flash('Invalid email or password.', 'error')
+        user = User.query.filter_by(email=email, user_type='superadmin').first()
         
-        elif step == '2':
-            # Step 2: OTP verification
-            email = request.form['email']
-            otp = request.form['otp']
-            
-            user = User.query.filter_by(email=email, user_type='superadmin').first()
-            
-            if user:
-                otp_token = OTPToken.query.filter_by(
-                    user_id=user.id,
-                    token=otp,
-                    purpose='login',
-                    is_used=False
-                ).first()
-                
-                if otp_token and otp_token.expires_at > datetime.utcnow():
-                    # Mark OTP as used
-                    otp_token.is_used = True
-                    db.session.commit()
-                    
-                    login_user(user)
-                    flash('Login successful!', 'success')
-                    return redirect(url_for('main.superadmin_dashboard'))
-                else:
-                    flash('Invalid or expired OTP.', 'error')
-                    return render_template('auth/superadmin_login.html', step=2, email=email)
+        if user and user.active and check_password_hash(user.password_hash, password):
+            login_user(user)
+            flash('Login successful!', 'success')
+            return redirect(url_for('main.superadmin_dashboard'))
+        else:
+            flash('Invalid email or password.', 'error')
     
-    return render_template('auth/superadmin_login.html', step=1)
+    return render_template('auth/superadmin_login.html')
 
 @auth_bp.route('/enterprise/register', methods=['GET', 'POST'])
 def enterprise_register():
