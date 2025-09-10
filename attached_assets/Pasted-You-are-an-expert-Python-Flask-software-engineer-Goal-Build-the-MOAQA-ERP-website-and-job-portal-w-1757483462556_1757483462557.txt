@@ -1,0 +1,150 @@
+You are an expert Python Flask software engineer.
+Goal: Build the MOAQA ERP website and job portal with the following requirements.
+
+🎨 Website Frontend (UI/UX)
+
+Theme: White background with gradient blue color buttons and boxes.
+
+Frameworks: HTML5, CSS3, Bootstrap/TailwindCSS, JavaScript (React optional if modular).
+
+Layout:
+
+Header/NavBar: Logo (MOAQA), Home, Jobs, Solutions, Services, Pricing, About Us, Contact, Login/Register.
+
+Footer: Terms & Conditions, Privacy Policy, Company Info.
+
+🏠 Home Page
+
+Hero section with company intro and “Get Started” button (blue gradient).
+
+Service highlights (cards with gradient blue borders).
+
+Job search bar (position: center of home page).
+
+Call-to-action boxes (for Job Seekers and Enterprises).
+
+🔑 Authentication & Unique URLs
+
+SuperAdmin Login Page:
+
+Unique URL: /superadmin/login
+
+Two-factor authentication (email OTP).
+
+Only accessible by SuperAdmin.
+
+Enterprise Authentication:
+
+Registration URL: /enterprise/register
+
+Login URL: /enterprise/login
+
+Fields: Company Name, Email, Password, Contact Person, Industry, Address.
+
+Job Seeker Authentication:
+
+Registration URL: /jobseeker/register
+
+Login URL: /jobseeker/login
+
+Fields: Full Name, Email, Password, Phone, Resume Upload, Skills, Education.
+
+Role-Based Access Control:
+
+After login, redirect to respective dashboards.
+
+💼 Job Page (Website - Public Facing)
+
+Job search filter (keywords, location, industry, job type).
+
+Job listings (approved jobs only).
+
+Buttons:
+
+“Easy Apply” → Directly apply with saved resume/profile.
+
+“Apply on 3rd Party” → Redirect to external URL if enterprise provided link.
+
+🏢 Enterprise Job Posting Flow
+
+Enterprise creates a job from Enterprise Panel (/enterprise/jobs/create).
+
+Fields: Title, Description, Salary Range, Location, Skills Required, External Apply URL (optional).
+
+Status: Pending (default).
+
+Job submission goes to SuperAdmin Panel (/superadmin/jobs).
+
+SuperAdmin can Approve or Reject.
+
+If Approved → Job becomes visible on Website Job Page.
+
+If Rejected → Job moves back to Enterprise Panel with rejection note.
+
+👨‍💼 Job Seeker Application Flow
+
+Job Seeker views job on Website Job Page.
+
+If Easy Apply → Application stored in database and linked to job + seeker profile.
+
+If 3rd Party Apply → Redirect to external job link (application not stored locally).
+
+📋 Enterprise Job Board (Applicant Tracking)
+
+For each job, Enterprise sees:
+
+List of applicants (profiles, resumes).
+
+Application status (New, Reviewed, Shortlisted, Rejected).
+
+Option to schedule interviews, update status.
+
+⚙️ Technical Implementation
+
+Backend Framework: Python Flask
+
+Database: PostgreSQL/MySQL (Relational DB)
+
+Authentication: Flask-Login + JWT tokens
+
+File Handling: Resume uploads stored securely (AES-256 encryption)
+
+Routes:
+
+/ → Home Page
+
+/jobs → Public Job Listings
+
+/job/<id> → Job detail page
+
+/apply/<id> → Apply to job
+
+/superadmin/* → SuperAdmin routes
+
+/enterprise/* → Enterprise routes
+
+/jobseeker/* → Jobseeker routes
+
+Workflow Logic (Job Approval):
+
+# Pseudocode
+def create_job(job_data, enterprise_id):
+    job.status = "Pending"
+    save_to_db(job)
+    notify_superadmin(job)
+
+def superadmin_approve(job_id):
+    job.status = "Approved"
+    publish_to_website(job)
+
+def superadmin_reject(job_id, reason):
+    job.status = "Rejected"
+    send_back_to_enterprise(job, reason)
+
+def jobseeker_apply(job_id, seeker_id):
+    if job.status == "Approved":
+        save_application(job_id, seeker_id)
+        notify_enterprise(job_id, seeker_id)
+
+
+✅ This prompt gives developers UI/UX guidelines, unique URL mapping, job approval workflow, role-based access, and Flask route logic.
