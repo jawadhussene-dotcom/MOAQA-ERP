@@ -19,10 +19,10 @@ app.secret_key = os.environ.get("SESSION_SECRET", "dev-secret-key-change-in-prod
 app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)
 
 # Configure the database
-# Prefer DATABASE_URL if provided; otherwise use SQLite in the instance folder
-_default_db_path = os.path.join(os.path.dirname(__file__), "instance", "moaqa.db")
-_default_sqlite_uri = "sqlite:///" + _default_db_path.replace("\\", "/")
-app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL", _default_sqlite_uri)
+# Use an absolute path to avoid issues with spaces in directory names
+import tempfile
+_db_path = os.path.join(tempfile.gettempdir(), "moaqa.db")
+app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL", f"sqlite:///{_db_path}")
 app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
     "pool_recycle": 300,
     "pool_pre_ping": True,
@@ -63,38 +63,43 @@ from auth import auth_bp
 app.register_blueprint(main_bp)
 app.register_blueprint(auth_bp)
 
-with app.app_context():
-    # Import models to ensure tables are created
-    import models
-    db.create_all()
-    
-    # Lightweight SQLite migration: add avatar columns if missing
-    try:
-        from sqlalchemy import text
-        def add_column_if_missing(table_name, column_name, column_type_sql):
-            info = db.session.execute(text(f"PRAGMA table_info({table_name})")).all()
-            existing_cols = [row[1] for row in info]
-            if column_name not in existing_cols:
-                db.session.execute(text(f"ALTER TABLE {table_name} ADD COLUMN {column_name} {column_type_sql}"))
-                db.session.commit()
-        add_column_if_missing('job_seeker_profile', 'avatar_filename', 'VARCHAR(255)')
-        add_column_if_missing('job_seeker_profile', 'avatar_path', 'VARCHAR(500)')
-    except Exception as e:
-        logging.warning(f"Schema migration check failed: {e}")
-    
-    # Create default superadmin if not exists
-    from models import User
-    from werkzeug.security import generate_password_hash
-    
-    superadmin = User.query.filter_by(email='admin@moaqa.com').first()
-    if not superadmin:
-        superadmin = User(
-            username='superadmin',
-            email='admin@moaqa.com',
-            password_hash=generate_password_hash('admin123'),
-            user_type='superadmin',
-            active=True
-        )
-        db.session.add(superadmin)
-        db.session.commit()
-        logging.info("Default superadmin created: admin@moaqa.com / admin123")
+# Try to initialize database, but don't fail if it doesn't work
+try:
+    with app.app_context():
+        # Import models to ensure tables are created
+        import models
+        db.create_all()
+        
+        # Lightweight SQLite migration: add avatar columns if missing
+        try:
+            from sqlalchemy import text
+            def add_column_if_missing(table_name, column_name, column_type_sql):
+                info = db.session.execute(text(f"PRAGMA table_info({table_name})")).all()
+                existing_cols = [row[1] for row in info]
+                if column_name not in existing_cols:
+                    db.session.execute(text(f"ALTER TABLE {table_name} ADD COLUMN {column_name} {column_type_sql}"))
+                    db.session.commit()
+            add_column_if_missing('job_seeker_profile', 'avatar_filename', 'VARCHAR(255)')
+            add_column_if_missing('job_seeker_profile', 'avatar_path', 'VARCHAR(500)')
+        except Exception as e:
+            logging.warning(f"Schema migration check failed: {e}")
+        
+        # Create default superadmin if not exists
+        from models import User
+        from werkzeug.security import generate_password_hash
+        
+        superadmin = User.query.filter_by(email='admin@moaqa.com').first()
+        if not superadmin:
+            superadmin = User(
+                username='superadmin',
+                email='admin@moaqa.com',
+                password_hash=generate_password_hash('admin123'),
+                user_type='superadmin',
+                active=True
+            )
+            db.session.add(superadmin)
+            db.session.commit()
+            logging.info("Default superadmin created: admin@moaqa.com / admin123")
+except Exception as e:
+    logging.error(f"Database initialization failed: {e}")
+    logging.warning("Application will start without database functionality")

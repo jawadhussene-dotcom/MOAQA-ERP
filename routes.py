@@ -14,8 +14,12 @@ main_bp = Blueprint('main', __name__)
 
 @main_bp.route('/')
 def index():
-    # Get featured jobs (latest approved jobs)
-    featured_jobs = Job.query.filter_by(status='approved').order_by(Job.created_at.desc()).limit(6).all()
+    # Get featured jobs (latest approved jobs) - handle database errors gracefully
+    try:
+        featured_jobs = Job.query.filter_by(status='approved').order_by(Job.created_at.desc()).limit(6).all()
+    except Exception as e:
+        current_app.logger.warning(f"Database query failed: {e}")
+        featured_jobs = []
     return render_template('index.html', featured_jobs=featured_jobs)
 
 @main_bp.route('/solutions')
