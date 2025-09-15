@@ -1,0 +1,361 @@
+{% extends "enterprise/base_enterprise.html" %}
+
+{% block title %}Enterprise Dashboard - MOAQA{% endblock %}
+
+{% block header_actions %}
+<div class="d-flex gap-2">
+    <a href="{{ url_for('main.create_job') }}" class="btn btn-primary">
+        <i class="fas fa-plus me-2"></i>Post New Job
+    </a>
+    <a href="{{ url_for('main.enterprise_jobs') }}" class="btn btn-outline-primary">
+        <i class="fas fa-users me-2"></i>View Jobs
+    </a>
+</div>
+{% endblock %}
+
+{% block enterprise_content %}
+<!-- Dashboard Header -->
+<div class="enterprise-content-header">
+    <div>
+        <h1 class="enterprise-content-title">
+            <i class="fas fa-gauge-high me-2" aria-hidden="true"></i>Dashboard
+        </h1>
+        <p class="enterprise-content-subtitle">Welcome back, {{ current_user.enterprise_profile.company_name }}! Here's your business overview.</p>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-3 col-md-6">
+        <div class="enterprise-card">
+            <div class="enterprise-card-body text-center">
+                <div class="d-flex align-items-center justify-content-center mb-3">
+                    <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
+                        <i class="fas fa-briefcase fa-2x text-primary" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <h3 class="mb-0 text-primary">{{ stats.total_jobs or 0 }}</h3>
+                        <small class="text-muted">Total Jobs</small>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <small class="text-success">
+                        <i class="fas fa-arrow-up me-1"></i>+12%
+                    </small>
+                    <small class="text-muted">vs last month</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6">
+        <div class="enterprise-card">
+            <div class="enterprise-card-body text-center">
+                <div class="d-flex align-items-center justify-content-center mb-3">
+                    <div class="bg-success bg-opacity-10 rounded-circle p-3 me-3">
+                        <i class="fas fa-users fa-2x text-success" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <h3 class="mb-0 text-success">{{ stats.total_applications or 0 }}</h3>
+                        <small class="text-muted">Applications</small>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <small class="text-success">
+                        <i class="fas fa-arrow-up me-1"></i>+8%
+                    </small>
+                    <small class="text-muted">vs last month</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6">
+        <div class="enterprise-card">
+            <div class="enterprise-card-body text-center">
+                <div class="d-flex align-items-center justify-content-center mb-3">
+                    <div class="bg-info bg-opacity-10 rounded-circle p-3 me-3">
+                        <i class="fas fa-calendar-check fa-2x text-info" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <h3 class="mb-0 text-info">{{ stats.interviews_scheduled or 0 }}</h3>
+                        <small class="text-muted">Interviews</small>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <small class="text-info">
+                        <i class="fas fa-arrow-up me-1"></i>+15%
+                    </small>
+                    <small class="text-muted">vs last month</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6">
+        <div class="enterprise-card">
+            <div class="enterprise-card-body text-center">
+                <div class="d-flex align-items-center justify-content-center mb-3">
+                    <div class="bg-warning bg-opacity-10 rounded-circle p-3 me-3">
+                        <i class="fas fa-handshake fa-2x text-warning" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <h3 class="mb-0 text-warning">{{ stats.hired_candidates or 0 }}</h3>
+                        <small class="text-muted">Hired</small>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <small class="text-success">
+                        <i class="fas fa-arrow-up me-1"></i>+5%
+                    </small>
+                    <small class="text-muted">vs last month</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts and Tables Row -->
+<div class="row g-4 mb-4">
+    <!-- Applications Chart -->
+    <div class="col-lg-8">
+        <div class="enterprise-card">
+            <div class="enterprise-card-header">
+                <h5 class="enterprise-card-title">
+                    <i class="fas fa-chart-line me-2" aria-hidden="true"></i>Applications Overview
+                </h5>
+            </div>
+            <div class="enterprise-card-body">
+                <canvas id="applicationsChart" height="300" aria-label="Applications chart" role="img"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Activity -->
+    <div class="col-lg-4">
+        <div class="enterprise-card">
+            <div class="enterprise-card-header">
+                <h5 class="enterprise-card-title">
+                    <i class="fas fa-clock me-2" aria-hidden="true"></i>Recent Activity
+                </h5>
+            </div>
+            <div class="enterprise-card-body">
+                <div class="activity-list">
+                    <div class="activity-item d-flex align-items-start mb-3">
+                        <div class="bg-primary bg-opacity-10 rounded-circle p-2 me-3">
+                            <i class="fas fa-user-plus text-primary" aria-hidden="true"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <p class="mb-1">New application received</p>
+                            <small class="text-muted">Software Engineer position</small>
+                            <small class="text-muted d-block">2 hours ago</small>
+                        </div>
+                    </div>
+                    
+                    <div class="activity-item d-flex align-items-start mb-3">
+                        <div class="bg-success bg-opacity-10 rounded-circle p-2 me-3">
+                            <i class="fas fa-calendar-check text-success" aria-hidden="true"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <p class="mb-1">Interview scheduled</p>
+                            <small class="text-muted">Marketing Manager role</small>
+                            <small class="text-muted d-block">4 hours ago</small>
+                        </div>
+                    </div>
+                    
+                    <div class="activity-item d-flex align-items-start mb-3">
+                        <div class="bg-info bg-opacity-10 rounded-circle p-2 me-3">
+                            <i class="fas fa-briefcase text-info" aria-hidden="true"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <p class="mb-1">Job posted</p>
+                            <small class="text-muted">Data Analyst position</small>
+                            <small class="text-muted d-block">1 day ago</small>
+                        </div>
+                    </div>
+                    
+                    <div class="activity-item d-flex align-items-start">
+                        <div class="bg-warning bg-opacity-10 rounded-circle p-2 me-3">
+                            <i class="fas fa-handshake text-warning" aria-hidden="true"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <p class="mb-1">Candidate hired</p>
+                            <small class="text-muted">UX Designer role</small>
+                            <small class="text-muted d-block">2 days ago</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Jobs and Applications Tables -->
+<div class="row g-4">
+    <!-- Recent Jobs -->
+    <div class="col-lg-6">
+        <div class="enterprise-card">
+            <div class="enterprise-card-header d-flex justify-content-between align-items-center">
+                <h5 class="enterprise-card-title mb-0">
+                    <i class="fas fa-briefcase me-2" aria-hidden="true"></i>Recent Jobs
+                </h5>
+                <a href="{{ url_for('main.enterprise_jobs') }}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="enterprise-card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Job Title</th>
+                                <th>Applications</th>
+                                <th>Status</th>
+                                <th>Posted</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for job in recent_jobs %}
+                            <tr>
+                                <td>
+                                    <div>
+                                        <strong>{{ job.title }}</strong>
+                                        <br><small class="text-muted">{{ job.location or 'Remote' }}</small>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-primary">{{ job.applications.count() }}</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-{% if job.status == 'approved' %}success{% else %}warning{% endif %}">
+                                        {{ job.status.title() }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <small class="text-muted">{{ job.created_at.strftime('%b %d, %Y') }}</small>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">
+                                    <i class="fas fa-briefcase fa-2x mb-2"></i>
+                                    <div>No jobs posted yet</div>
+                                    <a href="{{ url_for('main.create_job') }}" class="btn btn-sm btn-primary mt-2">Post Your First Job</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Applications -->
+    <div class="col-lg-6">
+        <div class="enterprise-card">
+            <div class="enterprise-card-header d-flex justify-content-between align-items-center">
+                <h5 class="enterprise-card-title mb-0">
+                    <i class="fas fa-users me-2" aria-hidden="true"></i>Recent Applications
+                </h5>
+                <a href="{{ url_for('main.enterprise_candidates') }}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="enterprise-card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Candidate</th>
+                                <th>Job</th>
+                                <th>Status</th>
+                                <th>Applied</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for application in recent_applications %}
+                            <tr>
+                                <td>
+                                    <div>
+                                        <strong>{{ application.jobseeker.full_name }}</strong>
+                                        <br><small class="text-muted">{{ application.jobseeker.email }}</small>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div>
+                                        <strong>{{ application.job.title }}</strong>
+                                        <br><small class="text-muted">{{ application.job.location or 'Remote' }}</small>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-{% if application.status == 'new' %}primary{% elif application.status == 'shortlisted' %}success{% elif application.status == 'rejected' %}danger{% else %}warning{% endif %}">
+                                        {{ application.status.title() }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <small class="text-muted">{{ application.applied_at.strftime('%b %d, %Y') }}</small>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">
+                                    <i class="fas fa-users fa-2x mb-2"></i>
+                                    <div>No applications yet</div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Applications Chart
+    const ctx = document.getElementById('applicationsChart');
+    if (ctx) {
+        const data = {
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+            datasets: [{
+                label: 'Applications',
+                data: [12, 19, 3, 5, 2, 3],
+                borderColor: 'rgb(25, 118, 210)',
+                backgroundColor: 'rgba(25, 118, 210, 0.1)',
+                tension: 0.4,
+                fill: true
+            }, {
+                label: 'Hired',
+                data: [2, 3, 1, 2, 1, 1],
+                borderColor: 'rgb(76, 175, 80)',
+                backgroundColor: 'rgba(76, 175, 80, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        };
+        
+        new Chart(ctx, {
+            type: 'line',
+            data: data,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

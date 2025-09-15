@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block head %}
+{{ super() }}
+<style>
+    .js-layout { display: grid; grid-template-columns: 0 1fr; gap: 1rem; }
+    .js-sidebar { background: #ffffff; border-right: 1px solid #dee2e6; padding: 1rem; }
+    .js-nav .js-nav-link { display: flex; align-items: center; padding: .65rem .75rem; border-radius: .5rem; color: #333; text-decoration: none; transition: background .2s ease, color .2s ease, transform .2s ease; }
+    .js-nav .js-nav-link:hover { background: #f8f9fa; transform: translateX(2px); }
+    .js-nav .js-nav-link.active { background: #e3f2fd; color: #1976d2; font-weight: 600; }
+    .js-toggle { position: sticky; top: 0; z-index: 2; background: #fff; padding: .5rem; border-bottom: 1px solid #dee2e6; }
+    .js-main { padding: 0; }
+
+    @media (min-width: 768px) {
+        .js-layout { grid-template-columns: 260px 1fr; }
+        .js-sidebar { height: calc(100vh - 56px); position: sticky; top: 56px; overflow-y: auto; }
+        .js-main { padding: 1rem 1.25rem; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="js-toggle d-md-none d-flex align-items-center justify-content-between" role="toolbar">
+        <button class="btn btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#jsSidebar" aria-controls="jsSidebar" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="fas fa-bars me-2" aria-hidden="true"></i> Menu
+        </button>
+        {% block header_actions %}{% endblock %}
+    </div>
+
+    <div class="js-layout">
+        {% include 'jobseeker/_sidebar.html' %}
+        <section class="js-main" role="region" aria-label="Main content">
+            {% block js_content %}{% endblock %}
+        </section>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Close sidebar when clicking a link on mobile for better UX
+        const sidebar = document.getElementById('jsSidebar');
+        const links = sidebar ? sidebar.querySelectorAll('.js-nav-link') : [];
+        links.forEach(function (link) {
+            link.addEventListener('click', function () {
+                const toggler = document.querySelector('.js-toggle');
+                if (toggler && getComputedStyle(toggler).display !== 'none') {
+                    const bsCollapse = bootstrap.Collapse.getOrCreateInstance('#jsSidebar');
+                    bsCollapse.hide();
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

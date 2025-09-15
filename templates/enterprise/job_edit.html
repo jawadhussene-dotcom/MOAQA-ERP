@@ -1,0 +1,319 @@
+{% extends "enterprise/base_enterprise.html" %}
+
+{% block title %}{{ 'Edit' if job.id else 'Create' }} Job - MOAQA{% endblock %}
+
+{% block header_actions %}
+<div class="d-flex gap-2">
+    <a href="{{ url_for('main.job_management') }}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-2"></i>Back to Jobs
+    </a>
+    {% if job.id %}
+    <a href="{{ url_for('main.job_preview', job_id=job.id) }}" class="btn btn-outline-info" target="_blank">
+        <i class="fas fa-eye me-2"></i>Preview
+    </a>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block enterprise_content %}
+<!-- Job Edit Header -->
+<div class="enterprise-content-header">
+    <div>
+        <h1 class="enterprise-content-title">
+            <i class="fas fa-{{ 'edit' if job.id else 'plus' }} me-2" aria-hidden="true"></i>{{ 'Edit' if job.id else 'Create' }} Job
+        </h1>
+        <p class="enterprise-content-subtitle">
+            {% if job.id %}
+                Last updated: {{ job.updated_at.strftime('%B %d, %Y at %I:%M %p') }}
+            {% else %}
+                Create a new job posting to attract qualified candidates
+            {% endif %}
+        </p>
+    </div>
+</div>
+
+<!-- Job Edit Form -->
+<div class="enterprise-card">
+    <div class="enterprise-card-body">
+        <form method="POST" class="needs-validation" novalidate>
+            <!-- Basic Job Information -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h5 class="mb-3">
+                        <i class="fas fa-briefcase me-2"></i>Basic Information
+                    </h5>
+                </div>
+            </div>
+            
+            <div class="row g-3 mb-4">
+                <div class="col-md-8">
+                    <label for="title" class="form-label">Job Title *</label>
+                    <input type="text" class="form-control" id="title" name="title" 
+                           value="{{ job.title or '' }}" required>
+                    <div class="invalid-feedback">Please provide a job title.</div>
+                </div>
+                <div class="col-md-4">
+                    <label for="job_type" class="form-label">Employment Type *</label>
+                    <select class="form-select" id="job_type" name="job_type" required>
+                        <option value="">Select Type</option>
+                        <option value="full-time" {% if job.job_type == 'full-time' %}selected{% endif %}>Full Time</option>
+                        <option value="part-time" {% if job.job_type == 'part-time' %}selected{% endif %}>Part Time</option>
+                        <option value="contract" {% if job.job_type == 'contract' %}selected{% endif %}>Contract</option>
+                        <option value="remote" {% if job.job_type == 'remote' %}selected{% endif %}>Remote</option>
+                        <option value="internship" {% if job.job_type == 'internship' %}selected{% endif %}>Internship</option>
+                    </select>
+                    <div class="invalid-feedback">Please select an employment type.</div>
+                </div>
+            </div>
+            
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label for="location" class="form-label">Location *</label>
+                    <input type="text" class="form-control" id="location" name="location" 
+                           value="{{ job.location or '' }}" placeholder="e.g., New York, NY" required>
+                    <div class="invalid-feedback">Please specify the job location.</div>
+                </div>
+                <div class="col-md-6">
+                    <label for="salary_range" class="form-label">Salary Range</label>
+                    <input type="text" class="form-control" id="salary_range" name="salary_range" 
+                           value="{{ job.salary_range or '' }}" placeholder="e.g., $50,000 - $70,000 per year">
+                    <div class="form-text">Optional - helps attract qualified candidates</div>
+                </div>
+            </div>
+            
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label for="experience_level" class="form-label">Experience Level</label>
+                    <select class="form-select" id="experience_level" name="experience_level">
+                        <option value="">Select Level</option>
+                        <option value="entry" {% if job.experience_level == 'entry' %}selected{% endif %}>Entry Level</option>
+                        <option value="mid" {% if job.experience_level == 'mid' %}selected{% endif %}>Mid Level</option>
+                        <option value="senior" {% if job.experience_level == 'senior' %}selected{% endif %}>Senior Level</option>
+                        <option value="executive" {% if job.experience_level == 'executive' %}selected{% endif %}>Executive Level</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label for="education_required" class="form-label">Education Required</label>
+                    <input type="text" class="form-control" id="education_required" name="education_required" 
+                           value="{{ job.education_required or '' }}" placeholder="e.g., Bachelor's Degree">
+                </div>
+            </div>
+            
+            <!-- Job Description -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h5 class="mb-3">
+                        <i class="fas fa-file-text me-2"></i>Job Description
+                    </h5>
+                </div>
+            </div>
+            
+            <div class="mb-4">
+                <label for="description" class="form-label">Job Description *</label>
+                <textarea class="form-control" id="description" name="description" rows="6" required>{{ job.description or '' }}</textarea>
+                <div class="invalid-feedback">Please provide a detailed job description.</div>
+                <div class="form-text">Describe the role, responsibilities, and what makes this opportunity unique</div>
+            </div>
+            
+            <div class="mb-4">
+                <label for="requirements" class="form-label">Requirements & Qualifications</label>
+                <textarea class="form-control" id="requirements" name="requirements" rows="4">{{ job.requirements or '' }}</textarea>
+                <div class="form-text">List the skills, experience, and qualifications required for this role</div>
+            </div>
+            
+            <div class="mb-4">
+                <label for="benefits" class="form-label">Benefits & Perks</label>
+                <textarea class="form-control" id="benefits" name="benefits" rows="3">{{ job.benefits or '' }}</textarea>
+                <div class="form-text">List the benefits, perks, and advantages of working at your company</div>
+            </div>
+            
+            <!-- Skills and Hiring Process -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h5 class="mb-3">
+                        <i class="fas fa-cogs me-2"></i>Skills & Hiring Process
+                    </h5>
+                </div>
+            </div>
+            
+            <div class="mb-4">
+                <label for="skills_required" class="form-label">Required Skills</label>
+                <input type="text" class="form-control" id="skills_required" name="skills_required" 
+                       value="{{ job.get_skills_list()|join(', ') if job.get_skills_list() else '' }}" 
+                       placeholder="e.g., Python, JavaScript, React, Project Management">
+                <div class="form-text">Separate multiple skills with commas</div>
+            </div>
+            
+            <div class="mb-4">
+                <label class="form-label">Hiring Stages</label>
+                <div class="row g-2">
+                    <div class="col-md-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="hiring_stages" value="application_review" 
+                                   {% if 'application_review' in job.get_hiring_stages_list() %}checked{% endif %}>
+                            <label class="form-check-label">Application Review</label>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="hiring_stages" value="phone_screening" 
+                                   {% if 'phone_screening' in job.get_hiring_stages_list() %}checked{% endif %}>
+                            <label class="form-check-label">Phone Screening</label>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="hiring_stages" value="technical_interview" 
+                                   {% if 'technical_interview' in job.get_hiring_stages_list() %}checked{% endif %}>
+                            <label class="form-check-label">Technical Interview</label>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="hiring_stages" value="final_interview" 
+                                   {% if 'final_interview' in job.get_hiring_stages_list() %}checked{% endif %}>
+                            <label class="form-check-label">Final Interview</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Additional Options -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h5 class="mb-3">
+                        <i class="fas fa-sliders-h me-2"></i>Additional Options
+                    </h5>
+                </div>
+            </div>
+            
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="remote_allowed" name="remote_allowed" 
+                               {% if job.remote_allowed %}checked{% endif %}>
+                        <label class="form-check-label" for="remote_allowed">
+                            Remote work allowed
+                        </label>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="urgent_hire" name="urgent_hire" 
+                               {% if job.urgent_hire %}checked{% endif %}>
+                        <label class="form-check-label" for="urgent_hire">
+                            Urgent hire
+                        </label>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Application Method -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h5 class="mb-3">
+                        <i class="fas fa-paper-plane me-2"></i>Application Method
+                    </h5>
+                </div>
+            </div>
+            
+            <div class="mb-4">
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="application_method" id="easy_apply" value="easy_apply" 
+                           {% if not job.external_apply_url %}checked{% endif %}>
+                    <label class="form-check-label" for="easy_apply">
+                        <strong>Easy Apply</strong> - Candidates apply directly through MOAQA
+                    </label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="application_method" id="external_apply" value="external_apply" 
+                           {% if job.external_apply_url %}checked{% endif %}>
+                    <label class="form-check-label" for="external_apply">
+                        <strong>External Application</strong> - Redirect to your company's application page
+                    </label>
+                </div>
+            </div>
+            
+            <div class="mb-4" id="external_url_field" style="display: {% if job.external_apply_url %}block{% else %}none{% endif %};">
+                <label for="external_apply_url" class="form-label">External Application URL</label>
+                <input type="url" class="form-control" id="external_apply_url" name="external_apply_url" 
+                       value="{{ job.external_apply_url or '' }}" placeholder="https://yourcompany.com/apply">
+                <div class="form-text">Enter the URL where candidates should apply</div>
+            </div>
+            
+            <!-- Form Actions -->
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                <a href="{{ url_for('main.job_management') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-times me-2"></i>Cancel
+                </a>
+                <button type="submit" name="save_draft" class="btn btn-outline-primary">
+                    <i class="fas fa-save me-2"></i>Save as Draft
+                </button>
+                <button type="submit" name="publish" class="btn btn-primary">
+                    <i class="fas fa-paper-plane me-2"></i>Publish Job
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Handle application method toggle
+    const easyApply = document.getElementById('easy_apply');
+    const externalApply = document.getElementById('external_apply');
+    const externalUrlField = document.getElementById('external_url_field');
+    const externalUrlInput = document.getElementById('external_apply_url');
+    
+    function toggleExternalUrl() {
+        if (externalApply.checked) {
+            externalUrlField.style.display = 'block';
+            externalUrlInput.required = true;
+        } else {
+            externalUrlField.style.display = 'none';
+            externalUrlInput.required = false;
+            externalUrlInput.value = '';
+        }
+    }
+    
+    easyApply.addEventListener('change', toggleExternalUrl);
+    externalApply.addEventListener('change', toggleExternalUrl);
+    
+    // Character counter for description
+    const descriptionField = document.getElementById('description');
+    const requirementsField = document.getElementById('requirements');
+    
+    function addCharacterCounter(field, maxLength = 2000) {
+        const counter = document.createElement('div');
+        counter.className = 'form-text text-end';
+        counter.style.fontSize = '0.875rem';
+        field.parentNode.appendChild(counter);
+        
+        function updateCounter() {
+            const remaining = maxLength - field.value.length;
+            counter.textContent = `${field.value.length}/${maxLength} characters`;
+            counter.className = remaining < 100 ? 'form-text text-end text-warning' : 'form-text text-end text-muted';
+        }
+        
+        field.addEventListener('input', updateCounter);
+        updateCounter();
+    }
+    
+    addCharacterCounter(descriptionField);
+    addCharacterCounter(requirementsField);
+    
+    // Form validation
+    const form = document.querySelector('.needs-validation');
+    form.addEventListener('submit', function(event) {
+        if (!form.checkValidity()) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+        form.classList.add('was-validated');
+    });
+});
+</script>
+{% endblock %}

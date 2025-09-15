@@ -3,159 +3,288 @@
 {% block title %}Job Listings - MOAQA{% endblock %}
 
 {% block content %}
+<!-- Hero Section -->
+<section class="bg-gradient-primary text-white py-4">
+    <div class="container">
+        <div class="row">
+            <div class="col-12 text-center">
+                <h1 class="display-5 fw-bold mb-3">
+                    <i class="fas fa-briefcase me-2"></i>Find Your Dream Job
+                </h1>
+                <p class="lead mb-4">Discover thousands of job opportunities from top companies across Pakistan and beyond. Powered by AI-driven recruitment technology.</p>
+                <div class="d-flex justify-content-center gap-3 flex-wrap mb-4">
+                    <span class="badge bg-light text-dark fs-6 px-3 py-2">
+                        <i class="fas fa-search me-1"></i>{{ jobs|length }} Jobs Available
+                    </span>
+                    <span class="badge bg-light text-dark fs-6 px-3 py-2">
+                        <i class="fas fa-building me-1"></i>Top Companies
+                    </span>
+                    <span class="badge bg-light text-dark fs-6 px-3 py-2">
+                        <i class="fas fa-rocket me-1"></i>AI-Powered Matching
+                    </span>
+                </div>
+                <div class="d-flex justify-content-center gap-3 flex-wrap">
+                    <a href="{{ url_for('main.solutions') }}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-cogs me-2"></i>Explore Solutions
+                    </a>
+                    <a href="{{ url_for('main.services') }}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-handshake me-2"></i>Our Services
+                    </a>
+                    <a href="{{ url_for('main.index') }}" class="btn btn-light btn-lg">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Home
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
 <div class="container my-5">
     <div class="row">
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center mb-4">
-                <h1><i class="fas fa-briefcase me-2"></i>Job Opportunities</h1>
+                <h2 class="h3 mb-0">
+                    <i class="fas fa-list me-2 text-primary"></i>Job Opportunities
+                </h2>
+                <div class="d-flex align-items-center gap-3">
                 <div class="text-muted">
+                        <i class="fas fa-filter me-1"></i>
                     {{ jobs|length }} job{{ 's' if jobs|length != 1 else '' }} found
+                    </div>
+                    <div class="btn-group" role="group">
+                        <button type="button" class="btn btn-outline-primary active" id="gridView">
+                            <i class="fas fa-th"></i>
+                        </button>
+                        <button type="button" class="btn btn-outline-primary" id="listView">
+                            <i class="fas fa-list"></i>
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Search and Filters -->
+
+    <!-- Advanced Search and Filters -->
     <div class="row mb-4">
         <div class="col-12">
-            <div class="card">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0"><i class="fas fa-filter me-2"></i>Search & Filter Jobs</h5>
-                    <button class="btn btn-sm btn-outline-primary" id="filterToggle">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-search me-2"></i>Advanced Job Search
+                    </h5>
+                    <button class="btn btn-sm btn-outline-light" id="filterToggle" data-bs-toggle="collapse" data-bs-target="#filterCollapse">
                         <i class="fas fa-chevron-down"></i>
                     </button>
                 </div>
-                <div class="card-body" id="filterCollapse">
+                <div class="collapse show" id="filterCollapse">
+                    <div class="card-body">
                     <form id="jobSearchForm" method="GET">
                         <div class="row g-3">
-                            <div class="col-md-3">
-                                <label class="form-label">Keywords</label>
+                                <div class="col-lg-3 col-md-6">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-key me-1"></i>Keywords
+                                    </label>
                                 <input type="text" class="form-control" name="keyword" 
-                                       value="{{ keyword }}" placeholder="Job title, skills...">
+                                           value="{{ keyword }}" placeholder="Job title, skills, company...">
                             </div>
-                            <div class="col-md-3">
-                                <label class="form-label">Location</label>
+                                <div class="col-lg-3 col-md-6">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-map-marker-alt me-1"></i>Location
+                                    </label>
                                 <input type="text" class="form-control" name="location" 
                                        value="{{ location }}" placeholder="City, state, remote...">
                             </div>
-                            <div class="col-md-3">
-                                <label class="form-label">Job Type</label>
-                                <select class="form-control" name="job_type">
+                                <div class="col-lg-3 col-md-6">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-briefcase me-1"></i>Job Type
+                                    </label>
+                                    <select class="form-select" name="job_type">
                                     <option value="">All Types</option>
                                     <option value="full-time" {% if job_type == 'full-time' %}selected{% endif %}>Full Time</option>
                                     <option value="part-time" {% if job_type == 'part-time' %}selected{% endif %}>Part Time</option>
                                     <option value="contract" {% if job_type == 'contract' %}selected{% endif %}>Contract</option>
                                     <option value="remote" {% if job_type == 'remote' %}selected{% endif %}>Remote</option>
+                                        <option value="internship" {% if job_type == 'internship' %}selected{% endif %}>Internship</option>
+                                    </select>
+                                </div>
+                                <div class="col-lg-3 col-md-6">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-industry me-1"></i>Industry
+                                    </label>
+                                    <select class="form-select" name="industry">
+                                        <option value="">All Industries</option>
+                                        <option value="technology" {% if industry == 'technology' %}selected{% endif %}>Technology</option>
+                                        <option value="healthcare" {% if industry == 'healthcare' %}selected{% endif %}>Healthcare</option>
+                                        <option value="finance" {% if industry == 'finance' %}selected{% endif %}>Finance</option>
+                                        <option value="education" {% if industry == 'education' %}selected{% endif %}>Education</option>
+                                        <option value="manufacturing" {% if industry == 'manufacturing' %}selected{% endif %}>Manufacturing</option>
+                                        <option value="retail" {% if industry == 'retail' %}selected{% endif %}>Retail</option>
+                                        <option value="construction" {% if industry == 'construction' %}selected{% endif %}>Construction</option>
+                                        <option value="hospitality" {% if industry == 'hospitality' %}selected{% endif %}>Hospitality</option>
                                 </select>
+                                </div>
                             </div>
-                            <div class="col-md-3">
-                                <label class="form-label">Industry</label>
-                                <input type="text" class="form-control" name="industry" 
-                                       value="{{ industry }}" placeholder="Technology, Finance...">
+                            
+                            <!-- Advanced Filters -->
+                            <div class="row mt-4">
+                                <div class="col-12">
+                                    <h6 class="text-muted mb-3">
+                                        <i class="fas fa-sliders-h me-1"></i>Advanced Filters
+                                    </h6>
+                                </div>
+                                <div class="col-lg-3 col-md-6">
+                                    <label class="form-label fw-semibold">Experience Level</label>
+                                    <select class="form-select" name="experience">
+                                        <option value="">Any Experience</option>
+                                        <option value="entry">Entry Level (0-2 years)</option>
+                                        <option value="mid">Mid Level (3-5 years)</option>
+                                        <option value="senior">Senior Level (6+ years)</option>
+                                        <option value="executive">Executive Level</option>
+                                    </select>
+                                </div>
+                                <div class="col-lg-3 col-md-6">
+                                    <label class="form-label fw-semibold">Salary Range</label>
+                                    <select class="form-select" name="salary">
+                                        <option value="">Any Salary</option>
+                                        <option value="0-50000">PKR 0 - 50,000</option>
+                                        <option value="50000-100000">PKR 50,000 - 100,000</option>
+                                        <option value="100000-200000">PKR 100,000 - 200,000</option>
+                                        <option value="200000+">PKR 200,000+</option>
+                                    </select>
+                                </div>
+                                <div class="col-lg-3 col-md-6">
+                                    <label class="form-label fw-semibold">Posted Within</label>
+                                    <select class="form-select" name="posted_within">
+                                        <option value="">Any Time</option>
+                                        <option value="1">Last 24 Hours</option>
+                                        <option value="7">Last Week</option>
+                                        <option value="30">Last Month</option>
+                                        <option value="90">Last 3 Months</option>
+                                    </select>
+                                </div>
+                                <div class="col-lg-3 col-md-6">
+                                    <label class="form-label fw-semibold">Sort By</label>
+                                    <select class="form-select" name="sort_by">
+                                        <option value="newest">Newest First</option>
+                                        <option value="oldest">Oldest First</option>
+                                        <option value="salary_high">Salary: High to Low</option>
+                                        <option value="salary_low">Salary: Low to High</option>
+                                        <option value="relevance">Most Relevant</option>
+                                    </select>
+                                </div>
                             </div>
-                        </div>
-                        <div class="row mt-3">
+                            
+                            <div class="row mt-4">
                             <div class="col-12">
-                                <button type="submit" class="btn btn-primary me-2">
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <button type="submit" class="btn btn-primary">
                                     <i class="fas fa-search me-1"></i>Search Jobs
                                 </button>
                                 <button type="button" class="btn btn-outline-secondary" onclick="clearFilters()">
-                                    <i class="fas fa-times me-1"></i>Clear Filters
+                                            <i class="fas fa-times me-1"></i>Clear All Filters
+                                        </button>
+                                        <button type="button" class="btn btn-outline-info" onclick="saveSearch()">
+                                            <i class="fas fa-bookmark me-1"></i>Save Search
                                 </button>
+                                    </div>
                             </div>
                         </div>
                     </form>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- Job Listings -->
-    <div class="row">
+    <div class="row" id="jobListings">
         {% if jobs %}
             {% for job in jobs %}
-            <div class="col-12 mb-4">
-                <div class="card job-card">
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-lg-8">
+            <div class="col-lg-6 col-xl-4 mb-4 job-item">
+                <div class="card job-card h-100 shadow-sm">
+                    <div class="card-body d-flex flex-column">
+                        <!-- Job Header -->
                                 <div class="d-flex justify-content-between align-items-start mb-3">
-                                    <div>
-                                        <h4 class="card-title mb-1">
-                                            <a href="{{ url_for('main.job_detail', job_id=job.id) }}" class="job-title">
+                            <div class="flex-grow-1">
+                                <h5 class="card-title mb-1">
+                                    <a href="{{ url_for('main.job_detail', job_id=job.id) }}" class="job-title text-decoration-none">
                                                 {{ job.title }}
                                             </a>
-                                        </h4>
-                                        <h5 class="text-primary mb-2">
-                                            <i class="fas fa-building me-1"></i>{{ job.enterprise.company_name }}
                                         </h5>
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="fas fa-building text-primary me-2"></i>
+                                    <span class="text-primary fw-semibold">{{ job.enterprise.company_name }}</span>
+                                </div>
+                            </div>
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="dropdown">
+                                    <i class="fas fa-ellipsis-v"></i>
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item job-action" href="#" data-action="save" data-job-id="{{ job.id }}">
+                                        <i class="fas fa-bookmark me-2"></i>Save Job
+                                    </a></li>
+                                    <li><a class="dropdown-item job-action" href="#" data-action="share" data-job-id="{{ job.id }}">
+                                        <i class="fas fa-share me-2"></i>Share
+                                    </a></li>
+                                    <li><a class="dropdown-item job-action" href="#" data-action="report" data-job-id="{{ job.id }}">
+                                        <i class="fas fa-flag me-2"></i>Report
+                                    </a></li>
+                                </ul>
                                     </div>
-                                    {% if job.external_apply_url %}
-                                    <span class="badge bg-info">External Application</span>
-                                    {% endif %}
                                 </div>
 
-                                <p class="card-text text-muted mb-3">
-                                    {{ job.description[:200] }}{% if job.description|length > 200 %}...{% endif %}
+                        <!-- Job Description -->
+                        <p class="card-text text-muted mb-3 flex-grow-1">
+                            {{ job.description[:150] }}{% if job.description|length > 150 %}...{% endif %}
                                 </p>
 
+                        <!-- Job Meta Tags -->
                                 <div class="job-meta mb-3">
-                                    <div class="row g-2">
-                                        <div class="col-auto">
+                            <div class="d-flex flex-wrap gap-1">
                                             <span class="badge bg-light text-dark">
                                                 <i class="fas fa-map-marker-alt me-1"></i>
                                                 {{ job.location or 'Remote' }}
                                             </span>
-                                        </div>
-                                        <div class="col-auto">
                                             <span class="badge bg-light text-dark">
                                                 <i class="fas fa-clock me-1"></i>
                                                 {{ job.job_type.replace('-', ' ').title() if job.job_type else 'Full Time' }}
                                             </span>
-                                        </div>
                                         {% if job.salary_range %}
-                                        <div class="col-auto">
                                             <span class="badge bg-success">
                                                 <i class="fas fa-dollar-sign me-1"></i>
                                                 {{ job.salary_range }}
                                             </span>
-                                        </div>
                                         {% endif %}
-                                        <div class="col-auto">
-                                            <span class="badge bg-light text-dark">
-                                                <i class="fas fa-industry me-1"></i>
-                                                {{ job.enterprise.industry or 'General' }}
-                                            </span>
-                                        </div>
                                     </div>
                                 </div>
 
+                        <!-- Skills -->
                                 {% if job.skills_required %}
                                 <div class="mb-3">
-                                    <strong>Skills:</strong>
-                                    {% for skill in job.skills_required.split(',')[:5] %}
-                                        <span class="badge bg-primary me-1">{{ skill.strip() }}</span>
+                            <div class="d-flex flex-wrap gap-1">
+                                {% for skill in job.skills_required.split(',')[:3] %}
+                                    <span class="badge bg-primary">{{ skill.strip() }}</span>
                                     {% endfor %}
-                                    {% if job.skills_required.split(',')|length > 5 %}
-                                        <span class="text-muted">+{{ job.skills_required.split(',')|length - 5 }} more</span>
-                                    {% endif %}
-                                </div>
+                                {% if job.skills_required.split(',')|length > 3 %}
+                                    <span class="badge bg-secondary">+{{ job.skills_required.split(',')|length - 3 }} more</span>
                                 {% endif %}
-
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <small class="text-muted">
-                                        <i class="fas fa-calendar me-1"></i>
-                                        Posted {{ job.created_at.strftime('%b %d, %Y') }}
-                                    </small>
-                                </div>
                             </div>
+                        </div>
+                        {% endif %}
 
-                            <div class="col-lg-4 d-flex flex-column justify-content-between">
-                                <div class="text-end mb-3">
+                        <!-- Job Footer -->
+                        <div class="mt-auto">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar me-1"></i>
+                                    {{ job.created_at.strftime('%b %d, %Y') }}
+                                </small>
                                     {% if current_user.is_authenticated and current_user.user_type == 'jobseeker' %}
                                         {% set already_applied = job.applications.filter_by(jobseeker_id=current_user.jobseeker_profile.id).first() %}
                                         {% if already_applied %}
-                                            <span class="badge bg-success mb-2">
+                                        <span class="badge bg-success">
                                                 <i class="fas fa-check me-1"></i>Applied
                                             </span>
                                         {% endif %}
@@ -187,7 +316,6 @@
                                             <i class="fas fa-sign-in-alt me-1"></i>Login to Apply
                                         </a>
                                     {% endif %}
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -196,20 +324,204 @@
             {% endfor %}
         {% else %}
             <div class="col-12">
-                <div class="card">
+                <div class="card shadow-sm">
                     <div class="card-body text-center py-5">
-                        <i class="fas fa-search fa-3x text-muted mb-3"></i>
-                        <h3>No Jobs Found</h3>
-                        <p class="text-muted mb-4">We couldn't find any jobs matching your criteria. Try adjusting your search filters.</p>
+                        <div class="mb-4">
+                            <i class="fas fa-search fa-4x text-muted mb-3"></i>
+                            <h3 class="text-muted">No Jobs Found</h3>
+                            <p class="text-muted mb-4">We couldn't find any jobs matching your criteria. Try adjusting your search filters or explore our other options.</p>
+                        </div>
+                        
+                        <div class="row g-3 justify-content-center">
+                            <div class="col-auto">
                         <button type="button" class="btn btn-primary" onclick="clearFilters()">
-                            <i class="fas fa-refresh me-1"></i>Clear Filters & Show All Jobs
+                                    <i class="fas fa-refresh me-1"></i>Clear Filters
                         </button>
+                            </div>
+                            <div class="col-auto">
+                                <a href="{{ url_for('main.index') }}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-home me-1"></i>Back to Home
+                                </a>
+                            </div>
+                            <div class="col-auto">
+                                <a href="{{ url_for('main.solutions') }}" class="btn btn-outline-success">
+                                    <i class="fas fa-cogs me-1"></i>Explore Solutions
+                                </a>
+                            </div>
+                            <div class="col-auto">
+                                <a href="{{ url_for('main.services') }}" class="btn btn-outline-info">
+                                    <i class="fas fa-handshake me-1"></i>Our Services
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <h6 class="text-muted mb-3">Popular Job Categories</h6>
+                            <div class="d-flex flex-wrap justify-content-center gap-2">
+                                <a href="?industry=technology" class="badge bg-primary text-decoration-none">Technology</a>
+                                <a href="?industry=healthcare" class="badge bg-success text-decoration-none">Healthcare</a>
+                                <a href="?industry=finance" class="badge bg-info text-decoration-none">Finance</a>
+                                <a href="?industry=education" class="badge bg-warning text-decoration-none">Education</a>
+                                <a href="?job_type=remote" class="badge bg-secondary text-decoration-none">Remote Jobs</a>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         {% endif %}
     </div>
+
+    <!-- Pagination -->
+    {% if jobs and jobs|length > 12 %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <nav aria-label="Job listings pagination">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item disabled">
+                        <a class="page-link" href="#" tabindex="-1">Previous</a>
+                    </li>
+                    <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                    <li class="page-item"><a class="page-link" href="#">2</a></li>
+                    <li class="page-item"><a class="page-link" href="#">3</a></li>
+                    <li class="page-item">
+                        <a class="page-link" href="#">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+    {% endif %}
 </div>
+
+<!-- Platform Integration Showcase -->
+<section class="py-5 mt-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-12 text-center mb-5">
+                <h2 class="display-6 fw-bold text-primary mb-3">
+                    <i class="fas fa-puzzle-piece me-2"></i>Complete Business Solutions
+                </h2>
+                <p class="lead text-muted">Our job portal is part of a comprehensive ecosystem designed to transform your business operations</p>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="fas fa-briefcase fa-3x text-primary"></i>
+                        </div>
+                        <h5 class="card-title">Job Portal</h5>
+                        <p class="card-text text-muted">AI-powered recruitment platform with advanced matching algorithms and comprehensive job management tools.</p>
+                        <div class="d-grid">
+                            <span class="btn btn-primary disabled">
+                                <i class="fas fa-check me-1"></i>You're Here
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="fas fa-cogs fa-3x text-success"></i>
+                        </div>
+                        <h5 class="card-title">Business Solutions</h5>
+                        <p class="card-text text-muted">Complete business management suite including HRMS, Payroll, CRM, POS, and Project Management systems.</p>
+                        <div class="d-grid">
+                            <a href="{{ url_for('main.solutions') }}" class="btn btn-success">
+                                <i class="fas fa-arrow-right me-1"></i>Explore Solutions
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="fas fa-handshake fa-3x text-info"></i>
+                        </div>
+                        <h5 class="card-title">Professional Services</h5>
+                        <p class="card-text text-muted">Expert services including recruitment, HR outsourcing, website development, and digital transformation.</p>
+                        <div class="d-grid">
+                            <a href="{{ url_for('main.services') }}" class="btn btn-info">
+                                <i class="fas fa-arrow-right me-1"></i>Our Services
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row mt-5">
+            <div class="col-12">
+                <div class="card bg-primary text-white">
+                    <div class="card-body text-center py-5">
+                        <h3 class="mb-3">
+                            <i class="fas fa-rocket me-2"></i>Ready to Transform Your Business?
+                        </h3>
+                        <p class="lead mb-4">
+                            Whether you're looking for jobs, business solutions, or professional services, 
+                            MOAQA has everything you need to succeed in today's competitive market.
+                        </p>
+                        <div class="d-flex justify-content-center gap-3 flex-wrap">
+                            <a href="{{ url_for('main.index') }}" class="btn btn-light btn-lg">
+                                <i class="fas fa-home me-2"></i>Back to Home
+                            </a>
+                            <a href="{{ url_for('main.solutions') }}" class="btn btn-outline-light btn-lg">
+                                <i class="fas fa-cogs me-2"></i>View Solutions
+                            </a>
+                            <a href="{{ url_for('main.services') }}" class="btn btn-outline-light btn-lg">
+                                <i class="fas fa-handshake me-2"></i>Our Services
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Quick Stats Section -->
+<section class="bg-light py-4">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-lg-3 col-md-6 mb-3">
+                <div class="stat-item">
+                    <i class="fas fa-briefcase fa-2x text-primary mb-2"></i>
+                    <h5 class="mb-1">{{ jobs|length }}+</h5>
+                    <p class="text-muted mb-0">Active Jobs</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-3">
+                <div class="stat-item">
+                    <i class="fas fa-building fa-2x text-success mb-2"></i>
+                    <h5 class="mb-1">500+</h5>
+                    <p class="text-muted mb-0">Companies</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-3">
+                <div class="stat-item">
+                    <i class="fas fa-users fa-2x text-info mb-2"></i>
+                    <h5 class="mb-1">10K+</h5>
+                    <p class="text-muted mb-0">Job Seekers</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-3">
+                <div class="stat-item">
+                    <i class="fas fa-check-circle fa-2x text-warning mb-2"></i>
+                    <h5 class="mb-1">5K+</h5>
+                    <p class="text-muted mb-0">Successful Hires</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
 
 <!-- Job Application Modal -->
 {% if current_user.is_authenticated and current_user.user_type == 'jobseeker' %}
@@ -246,18 +558,474 @@
         </div>
     </div>
 </div>
+{% endif %}
 
+<!-- Floating Navigation Widget -->
+<div class="floating-nav d-none d-lg-block">
+    <div class="floating-nav-content">
+        <div class="floating-nav-header">
+            <h6 class="mb-0">
+                <i class="fas fa-compass me-1"></i>Quick Navigation
+            </h6>
+        </div>
+        <div class="floating-nav-links">
+            <a href="{{ url_for('main.index') }}" class="floating-nav-link" title="Home">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </a>
+            <a href="{{ url_for('main.solutions') }}" class="floating-nav-link" title="Solutions">
+                <i class="fas fa-cogs"></i>
+                <span>Solutions</span>
+            </a>
+            <a href="{{ url_for('main.services') }}" class="floating-nav-link" title="Services">
+                <i class="fas fa-handshake"></i>
+                <span>Services</span>
+            </a>
+            <a href="{{ url_for('main.jobs') }}" class="floating-nav-link active" title="Jobs">
+                <i class="fas fa-briefcase"></i>
+                <span>Jobs</span>
+            </a>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+    // Get authentication status from body data attribute
+    const isUserAuthenticated = document.body.dataset.authenticated === 'true';
     // Update apply form action when modal opens
     document.querySelectorAll('.apply-btn').forEach(btn => {
         btn.addEventListener('click', function() {
             const jobId = this.dataset.jobId;
+            const jobTitle = this.dataset.jobTitle;
             const form = document.getElementById('applyForm');
+            const titleElement = document.getElementById('applyJobTitle');
+            
             form.action = form.action.replace('/0', '/' + jobId);
+            if (titleElement) {
+                titleElement.textContent = jobTitle;
+            }
+        });
+    });
+
+    // View toggle functionality
+    const gridView = document.getElementById('gridView');
+    const listView = document.getElementById('listView');
+    const jobListings = document.getElementById('jobListings');
+
+    if (gridView && listView && jobListings) {
+        gridView.addEventListener('click', function() {
+            this.classList.add('active');
+            listView.classList.remove('active');
+            jobListings.classList.remove('list-view');
+            jobListings.classList.add('grid-view');
+        });
+
+        listView.addEventListener('click', function() {
+            this.classList.add('active');
+            gridView.classList.remove('active');
+            jobListings.classList.remove('grid-view');
+            jobListings.classList.add('list-view');
+        });
+    }
+
+    // Filter toggle functionality
+    const filterToggle = document.getElementById('filterToggle');
+    if (filterToggle) {
+        filterToggle.addEventListener('click', function() {
+            const icon = this.querySelector('i');
+            if (icon.classList.contains('fa-chevron-down')) {
+                icon.classList.remove('fa-chevron-down');
+                icon.classList.add('fa-chevron-up');
+            } else {
+                icon.classList.remove('fa-chevron-up');
+                icon.classList.add('fa-chevron-down');
+            }
+        });
+    }
+
+    // Auto-submit form on filter change
+    const filterSelects = document.querySelectorAll('select[name="job_type"], select[name="industry"], select[name="experience"], select[name="salary"], select[name="posted_within"], select[name="sort_by"]');
+    filterSelects.forEach(select => {
+        select.addEventListener('change', function() {
+            document.getElementById('jobSearchForm').submit();
+        });
+    });
+
+    // Handle job action dropdown clicks
+    document.querySelectorAll('.job-action').forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            const action = this.dataset.action;
+            const jobId = this.dataset.jobId;
+            
+            switch(action) {
+                case 'save':
+                    saveJob(jobId);
+                    break;
+                case 'share':
+                    shareJob(jobId);
+                    break;
+                case 'report':
+                    reportJob(jobId);
+                    break;
+            }
         });
     });
 });
+
+// Clear all filters
+function clearFilters() {
+    const form = document.getElementById('jobSearchForm');
+    const inputs = form.querySelectorAll('input, select');
+    inputs.forEach(input => {
+        if (input.type === 'text' || input.type === 'email') {
+            input.value = '';
+        } else if (input.type === 'checkbox') {
+            input.checked = false;
+        } else if (input.tagName === 'SELECT') {
+            input.selectedIndex = 0;
+        }
+    });
+    form.submit();
+}
+
+// Save job functionality
+function saveJob(jobId) {
+    if (!isUserAuthenticated) {
+        alert('Please login to save jobs');
+        return;
+    }
+    
+    // Here you would implement the save job functionality
+    fetch(`/api/save-job/${jobId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Job saved successfully!');
+        } else {
+            alert('Error saving job');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error saving job');
+    });
+}
+
+// Share job functionality
+function shareJob(jobId) {
+    const jobUrl = window.location.origin + '/job/' + jobId;
+    
+    if (navigator.share) {
+        navigator.share({
+            title: 'Check out this job opportunity',
+            text: 'I found an interesting job opportunity on MOAQA',
+            url: jobUrl
+        });
+    } else {
+        // Fallback to copying to clipboard
+        navigator.clipboard.writeText(jobUrl).then(() => {
+            alert('Job link copied to clipboard!');
+        });
+    }
+}
+
+// Report job functionality
+function reportJob(jobId) {
+    const reason = prompt('Please provide a reason for reporting this job:');
+    if (reason) {
+        // Here you would implement the report job functionality
+        fetch(`/api/report-job/${jobId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ reason: reason })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Job reported successfully. Thank you for your feedback.');
+            } else {
+                alert('Error reporting job');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error reporting job');
+        });
+    }
+}
+
+// Save search functionality
+function saveSearch() {
+    if (!isUserAuthenticated) {
+        alert('Please login to save searches');
+        return;
+    }
+    
+    const form = document.getElementById('jobSearchForm');
+    const formData = new FormData(form);
+    const searchParams = new URLSearchParams(formData);
+    
+    // Here you would implement the save search functionality
+    fetch('/api/save-search', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            search_params: searchParams.toString(),
+            search_name: prompt('Enter a name for this search:') || 'My Search'
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Search saved successfully!');
+        } else {
+            alert('Error saving search');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error saving search');
+    });
+}
 </script>
-{% endif %}
+
+<style>
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.job-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: 1px solid #e9ecef;
+}
+
+.job-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1) !important;
+}
+
+.job-title {
+    color: #333;
+    font-weight: 600;
+}
+
+.job-title:hover {
+    color: #007bff;
+}
+
+.job-meta .badge {
+    font-size: 0.75rem;
+    padding: 0.375rem 0.75rem;
+}
+
+.stat-item {
+    padding: 1rem;
+    border-radius: 8px;
+    transition: transform 0.3s ease;
+}
+
+.stat-item:hover {
+    transform: translateY(-3px);
+}
+
+/* Grid/List view styles */
+.grid-view .job-item {
+    flex: 0 0 auto;
+    width: 33.333333%;
+}
+
+.list-view .job-item {
+    flex: 0 0 auto;
+    width: 100%;
+}
+
+.list-view .job-card .card-body {
+    flex-direction: row;
+}
+
+.list-view .job-card .card-body > div:first-child {
+    flex: 1;
+}
+
+.list-view .job-card .card-body > div:last-child {
+    flex: 0 0 200px;
+    margin-left: 1rem;
+}
+
+@media (max-width: 768px) {
+    .grid-view .job-item {
+        width: 100%;
+    }
+    
+    .list-view .job-card .card-body {
+        flex-direction: column;
+    }
+    
+    .list-view .job-card .card-body > div:last-child {
+        margin-left: 0;
+        margin-top: 1rem;
+    }
+}
+
+/* Filter section styling */
+.card-header.bg-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+}
+
+.form-label.fw-semibold {
+    font-weight: 600;
+    color: #495057;
+}
+
+/* Animation for job cards */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.job-item {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+.job-item:nth-child(odd) {
+    animation-delay: 0.1s;
+}
+
+.job-item:nth-child(even) {
+    animation-delay: 0.2s;
+}
+
+/* Floating Navigation Widget */
+.floating-nav {
+    position: fixed;
+    top: 50%;
+    right: 20px;
+    transform: translateY(-50%);
+    z-index: 1000;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    border: 1px solid #e9ecef;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.floating-nav:hover {
+    transform: translateY(-50%) scale(1.05);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+}
+
+.floating-nav-content {
+    padding: 0;
+}
+
+.floating-nav-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 12px 16px;
+    text-align: center;
+    font-weight: 600;
+}
+
+.floating-nav-links {
+    padding: 8px 0;
+}
+
+.floating-nav-link {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px;
+    color: #6c757d;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    border-left: 3px solid transparent;
+}
+
+.floating-nav-link:hover {
+    background-color: #f8f9fa;
+    color: #007bff;
+    border-left-color: #007bff;
+    text-decoration: none;
+}
+
+.floating-nav-link.active {
+    background-color: #e3f2fd;
+    color: #1976d2;
+    border-left-color: #1976d2;
+}
+
+.floating-nav-link i {
+    width: 20px;
+    margin-right: 8px;
+    text-align: center;
+}
+
+.floating-nav-link span {
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+/* Breadcrumb styling */
+.breadcrumb {
+    background: rgba(255,255,255,0.1);
+    border-radius: 25px;
+    padding: 8px 16px;
+}
+
+.breadcrumb-item + .breadcrumb-item::before {
+    color: rgba(255,255,255,0.7);
+}
+
+/* Platform integration card styling */
+.card.bg-light {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%) !important;
+    border: 1px solid #dee2e6;
+}
+
+/* Feature showcase cards */
+.feature-icon {
+    transition: transform 0.3s ease;
+}
+
+.card:hover .feature-icon {
+    transform: scale(1.1);
+}
+
+/* Responsive adjustments */
+@media (max-width: 1199px) {
+    .floating-nav {
+        display: none !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .breadcrumb {
+        font-size: 0.875rem;
+    }
+    
+    .display-6 {
+        font-size: 1.75rem;
+    }
+}
+</style>
 {% endblock %}

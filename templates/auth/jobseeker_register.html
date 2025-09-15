@@ -18,71 +18,53 @@
                         
                         <div class="row">
                             <div class="col-md-6 mb-3">
-                                <label for="username" class="form-label">Username</label>
-                                <input type="text" class="form-control" id="username" name="username" required>
-                                <div class="invalid-feedback">Please choose a username.</div>
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label for="email" class="form-label">Email Address</label>
-                                <input type="email" class="form-control" id="email" name="email" required>
-                                <div class="invalid-feedback">Please provide a valid email address.</div>
-                            </div>
-                        </div>
-                        
-                        <div class="mb-3">
-                            <label for="password" class="form-label">Password</label>
-                            <input type="password" class="form-control" id="password" name="password" 
-                                   minlength="8" required>
-                            <div id="passwordStrength"></div>
-                            <div class="invalid-feedback">Password must be at least 8 characters long.</div>
-                        </div>
-                        
-                        <hr class="my-4">
-                        
-                        <!-- Personal Information -->
-                        <h5 class="mb-3"><i class="fas fa-id-card me-2"></i>Personal Information</h5>
-                        
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
                                 <label for="full_name" class="form-label">Full Name</label>
                                 <input type="text" class="form-control" id="full_name" name="full_name" required>
                                 <div class="invalid-feedback">Please provide your full name.</div>
                             </div>
                             <div class="col-md-6 mb-3">
-                                <label for="phone" class="form-label">Phone Number</label>
-                                <input type="tel" class="form-control" id="phone" name="phone" required>
-                                <div class="invalid-feedback">Please provide your phone number.</div>
+                                <label for="username" class="form-label">Username</label>
+                                <input type="text" class="form-control" id="username" name="username" required>
+                                <div class="invalid-feedback">Please choose a username.</div>
                             </div>
                         </div>
                         
                         <div class="mb-3">
-                            <label for="skills" class="form-label">Skills</label>
-                            <textarea class="form-control" id="skills" name="skills" rows="3" 
-                                      placeholder="e.g., Python, JavaScript, Project Management, Communication"></textarea>
-                            <div class="form-text">List your key skills separated by commas</div>
+                            <label for="email" class="form-label">Email Address</label>
+                            <input type="email" class="form-control" id="email" name="email" required>
+                            <div class="invalid-feedback">Please provide a valid email address.</div>
                         </div>
                         
                         <div class="mb-3">
-                            <label for="education" class="form-label">Education</label>
-                            <textarea class="form-control" id="education" name="education" rows="3" 
-                                      placeholder="e.g., Bachelor's in Computer Science, XYZ University (2020)"></textarea>
-                            <div class="form-text">Describe your educational background</div>
+                            <label for="password" class="form-label">Password</label>
+                            <div class="input-group">
+                                <input type="password" class="form-control" id="password" name="password" 
+                                       minlength="8" required>
+                                <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                                    <i class="fas fa-eye" id="passwordToggleIcon"></i>
+                                </button>
+                            </div>
+                            <div class="password-strength-container mt-2">
+                                <div class="password-strength-bar">
+                                    <div class="password-strength-fill" id="passwordStrengthFill"></div>
+                                </div>
+                                <div class="password-strength-text" id="passwordStrengthText">Password strength</div>
+                            </div>
+                            <div class="invalid-feedback">Password must be at least 8 characters long and contain letters from your username.</div>
                         </div>
                         
                         <div class="mb-3">
-                            <label for="experience" class="form-label">Work Experience</label>
-                            <textarea class="form-control" id="experience" name="experience" rows="4" 
-                                      placeholder="Describe your work experience, previous roles, and achievements"></textarea>
-                            <div class="form-text">Briefly describe your work experience</div>
+                            <label for="confirm_password" class="form-label">Confirm Password</label>
+                            <div class="input-group">
+                                <input type="password" class="form-control" id="confirm_password" name="confirm_password" 
+                                       minlength="8" required>
+                                <button class="btn btn-outline-secondary" type="button" id="toggleConfirmPassword">
+                                    <i class="fas fa-eye" id="confirmPasswordToggleIcon"></i>
+                                </button>
+                            </div>
+                            <div class="invalid-feedback">Passwords do not match.</div>
                         </div>
                         
-                        <div class="mb-3">
-                            <label for="resume" class="form-label">Resume Upload</label>
-                            <input type="file" class="form-control" id="resume" name="resume" 
-                                   accept=".pdf,.doc,.docx,.txt">
-                            <div class="form-text">Upload your resume (PDF, DOC, DOCX, or TXT format, max 16MB)</div>
-                            <div id="resumePreview"></div>
-                        </div>
                         
                         <div class="form-check mb-4">
                             <input class="form-check-input" type="checkbox" id="terms" required>
@@ -118,4 +100,292 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const passwordInput = document.getElementById('password');
+    const confirmPasswordInput = document.getElementById('confirm_password');
+    const usernameInput = document.getElementById('username');
+    const fullNameInput = document.getElementById('full_name');
+    const strengthFill = document.getElementById('passwordStrengthFill');
+    const strengthText = document.getElementById('passwordStrengthText');
+    const togglePasswordBtn = document.getElementById('togglePassword');
+    const toggleConfirmPasswordBtn = document.getElementById('toggleConfirmPassword');
+    const passwordToggleIcon = document.getElementById('passwordToggleIcon');
+    const confirmPasswordToggleIcon = document.getElementById('confirmPasswordToggleIcon');
+    
+    // Password strength calculation
+    function calculatePasswordStrength(password, username, fullName) {
+        let strength = 0;
+        let feedback = [];
+        
+        // Length check
+        if (password.length >= 8) strength += 20;
+        else feedback.push('At least 8 characters');
+        
+        if (password.length >= 12) strength += 10;
+        
+        // Character variety
+        if (/[a-z]/.test(password)) strength += 10;
+        else feedback.push('Lowercase letters');
+        
+        if (/[A-Z]/.test(password)) strength += 10;
+        else feedback.push('Uppercase letters');
+        
+        if (/[0-9]/.test(password)) strength += 10;
+        else feedback.push('Numbers');
+        
+        if (/[^A-Za-z0-9]/.test(password)) strength += 10;
+        else feedback.push('Special characters');
+        
+        // Username and Full Name letters check
+        const allNameLetters = (username + ' ' + (fullName || '')).toLowerCase().replace(/[^a-z]/g, '');
+        if (allNameLetters.length > 0) {
+            const passwordLower = password.toLowerCase();
+            let hasNameLetters = false;
+            
+            for (let letter of allNameLetters) {
+                if (passwordLower.includes(letter)) {
+                    hasNameLetters = true;
+                    break;
+                }
+            }
+            
+            if (hasNameLetters) {
+                strength += 20;
+            } else {
+                feedback.push('Must contain letters from username or full name');
+            }
+        }
+        
+        // Common patterns check
+        if (!/(.)\1{2,}/.test(password)) strength += 10;
+        else feedback.push('Avoid repeated characters');
+        
+        return { strength: Math.min(strength, 100), feedback };
+    }
+    
+    // Update password strength display
+    function updatePasswordStrength() {
+        const password = passwordInput.value;
+        const username = usernameInput.value;
+        const fullName = fullNameInput.value;
+        const result = calculatePasswordStrength(password, username, fullName);
+        
+        // Update strength bar
+        strengthFill.style.width = result.strength + '%';
+        
+        // Update strength text and color
+        if (result.strength < 30) {
+            strengthFill.style.backgroundColor = '#dc3545';
+            strengthText.textContent = 'Weak';
+            strengthText.className = 'password-strength-text text-danger';
+        } else if (result.strength < 60) {
+            strengthFill.style.backgroundColor = '#ffc107';
+            strengthText.textContent = 'Fair';
+            strengthText.className = 'password-strength-text text-warning';
+        } else if (result.strength < 80) {
+            strengthFill.style.backgroundColor = '#17a2b8';
+            strengthText.textContent = 'Good';
+            strengthText.className = 'password-strength-text text-info';
+        } else {
+            strengthFill.style.backgroundColor = '#28a745';
+            strengthText.textContent = 'Strong';
+            strengthText.className = 'password-strength-text text-success';
+        }
+        
+        // Show feedback if password is weak
+        if (result.strength < 60 && password.length > 0) {
+            strengthText.textContent += ' - ' + result.feedback.join(', ');
+        }
+    }
+    
+    // Password confirmation validation
+    function validatePasswordConfirmation() {
+        const password = passwordInput.value;
+        const confirmPassword = confirmPasswordInput.value;
+        
+        if (confirmPassword && password !== confirmPassword) {
+            confirmPasswordInput.setCustomValidity('Passwords do not match');
+            confirmPasswordInput.classList.add('is-invalid');
+        } else {
+            confirmPasswordInput.setCustomValidity('');
+            confirmPasswordInput.classList.remove('is-invalid');
+        }
+    }
+    
+    // Username and Full Name letters validation
+    function validatePasswordNameLetters() {
+        const password = passwordInput.value;
+        const username = usernameInput.value;
+        const fullName = fullNameInput.value;
+        
+        const allNameLetters = (username + ' ' + (fullName || '')).toLowerCase().replace(/[^a-z]/g, '');
+        
+        if (allNameLetters.length > 0) {
+            const passwordLower = password.toLowerCase();
+            let hasNameLetters = false;
+            
+            for (let letter of allNameLetters) {
+                if (passwordLower.includes(letter)) {
+                    hasNameLetters = true;
+                    break;
+                }
+            }
+            
+            if (password.length > 0 && !hasNameLetters) {
+                passwordInput.setCustomValidity('Password must contain letters from your username or full name');
+                passwordInput.classList.add('is-invalid');
+            } else {
+                passwordInput.setCustomValidity('');
+                passwordInput.classList.remove('is-invalid');
+            }
+        }
+    }
+    
+    // Password visibility toggle functions
+    function togglePasswordVisibility(input, icon) {
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            input.type = 'password';
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    }
+    
+    // Event listeners
+    passwordInput.addEventListener('input', function() {
+        updatePasswordStrength();
+        validatePasswordNameLetters();
+        validatePasswordConfirmation();
+    });
+    
+    confirmPasswordInput.addEventListener('input', validatePasswordConfirmation);
+    usernameInput.addEventListener('input', function() {
+        updatePasswordStrength();
+        validatePasswordNameLetters();
+    });
+    
+    fullNameInput.addEventListener('input', function() {
+        updatePasswordStrength();
+        validatePasswordNameLetters();
+    });
+    
+    // Toggle password visibility
+    togglePasswordBtn.addEventListener('click', function() {
+        togglePasswordVisibility(passwordInput, passwordToggleIcon);
+    });
+    
+    toggleConfirmPasswordBtn.addEventListener('click', function() {
+        togglePasswordVisibility(confirmPasswordInput, confirmPasswordToggleIcon);
+    });
+    
+    // Form submission validation
+    document.querySelector('form').addEventListener('submit', function(e) {
+        const password = passwordInput.value;
+        const confirmPassword = confirmPasswordInput.value;
+        const username = usernameInput.value;
+        const fullName = fullNameInput.value;
+        
+        // Validate password contains name letters
+        validatePasswordNameLetters();
+        
+        // Validate password confirmation
+        validatePasswordConfirmation();
+        
+        if (password !== confirmPassword) {
+            e.preventDefault();
+            confirmPasswordInput.focus();
+        }
+    });
+});
+</script>
+
+<style>
+.password-strength-container {
+    margin-top: 0.5rem;
+}
+
+.password-strength-bar {
+    width: 100%;
+    height: 4px;
+    background-color: #e9ecef;
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 0.25rem;
+}
+
+.password-strength-fill {
+    height: 100%;
+    width: 0%;
+    transition: width 0.3s ease, background-color 0.3s ease;
+    border-radius: 2px;
+}
+
+.password-strength-text {
+    font-size: 0.875rem;
+    font-weight: 500;
+    margin: 0;
+}
+
+.text-danger {
+    color: #dc3545 !important;
+}
+
+.text-warning {
+    color: #ffc107 !important;
+}
+
+.text-info {
+    color: #17a2b8 !important;
+}
+
+.text-success {
+    color: #28a745 !important;
+}
+
+.form-control.is-invalid {
+    border-color: #dc3545;
+}
+
+.form-control.is-invalid:focus {
+    border-color: #dc3545;
+    box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+}
+
+/* Password toggle button styling */
+.input-group .btn-outline-secondary {
+    border-left: 0;
+    border-color: #ced4da;
+    background-color: #f8f9fa;
+    transition: all 0.2s ease;
+}
+
+.input-group .btn-outline-secondary:hover {
+    background-color: #e9ecef;
+    border-color: #adb5bd;
+}
+
+.input-group .btn-outline-secondary:focus {
+    box-shadow: 0 0 0 0.2rem rgba(108, 117, 125, 0.25);
+}
+
+.input-group .form-control:focus + .btn-outline-secondary {
+    border-color: #86b7fe;
+}
+
+.input-group .btn-outline-secondary i {
+    font-size: 0.875rem;
+    color: #6c757d;
+}
+
+.input-group .btn-outline-secondary:hover i {
+    color: #495057;
+}
+</style>
 {% endblock %}

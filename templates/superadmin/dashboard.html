@@ -1,0 +1,459 @@
+{% extends "superadmin/base_superadmin.html" %}
+
+{% block title %}Super-Admin Dashboard - MOAQA{% endblock %}
+
+{% block page_title %}Dashboard Overview{% endblock %}
+
+{% block superadmin_content %}
+<!-- Dashboard Header -->
+<div class="superadmin-content-header">
+    <div>
+        <h1 class="superadmin-content-title">
+            <i class="fas fa-tachometer-alt me-3" aria-hidden="true"></i>Super-Admin Dashboard
+        </h1>
+        <p class="superadmin-content-subtitle">Monitor system performance, manage users, and oversee platform operations.</p>
+    </div>
+</div>
+
+<!-- Key Metrics Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="superadmin-card">
+            <div class="superadmin-card-body text-center">
+                <div class="d-flex align-items-center justify-content-center mb-3">
+                    <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
+                        <i class="fas fa-building fa-2x text-primary" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <h3 class="mb-0 text-primary" id="totalEnterprises">0</h3>
+                        <small class="text-muted">Total Enterprises</small>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <small class="text-success">
+                        <i class="fas fa-arrow-up me-1"></i>+12% this month
+                    </small>
+                    <small class="text-muted">Active: <span id="activeEnterprises">0</span></small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6">
+        <div class="superadmin-card">
+            <div class="superadmin-card-body text-center">
+                <div class="d-flex align-items-center justify-content-center mb-3">
+                    <div class="bg-success bg-opacity-10 rounded-circle p-3 me-3">
+                        <i class="fas fa-users fa-2x text-success" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <h3 class="mb-0 text-success" id="totalUsers">0</h3>
+                        <small class="text-muted">Total Users</small>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <small class="text-success">
+                        <i class="fas fa-arrow-up me-1"></i>+8% this month
+                    </small>
+                    <small class="text-muted">Online: <span id="onlineUsers">0</span></small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6">
+        <div class="superadmin-card">
+            <div class="superadmin-card-body text-center">
+                <div class="d-flex align-items-center justify-content-center mb-3">
+                    <div class="bg-warning bg-opacity-10 rounded-circle p-3 me-3">
+                        <i class="fas fa-briefcase fa-2x text-warning" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <h3 class="mb-0 text-warning" id="totalJobs">0</h3>
+                        <small class="text-muted">Total Jobs</small>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <small class="text-success">
+                        <i class="fas fa-arrow-up me-1"></i>+15% this month
+                    </small>
+                    <small class="text-muted">Published: <span id="publishedJobs">0</span></small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6">
+        <div class="superadmin-card">
+            <div class="superadmin-card-body text-center">
+                <div class="d-flex align-items-center justify-content-center mb-3">
+                    <div class="bg-info bg-opacity-10 rounded-circle p-3 me-3">
+                        <i class="fas fa-chart-line fa-2x text-info" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <h3 class="mb-0 text-info" id="totalRevenue">$0</h3>
+                        <small class="text-muted">Total Revenue</small>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <small class="text-success">
+                        <i class="fas fa-arrow-up me-1"></i>+22% this month
+                    </small>
+                    <small class="text-muted">This month: <span id="monthlyRevenue">$0</span></small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-8">
+        <div class="superadmin-card">
+            <div class="superadmin-card-header">
+                <h5 class="superadmin-card-title">
+                    <i class="fas fa-chart-area me-2" aria-hidden="true"></i>Platform Growth
+                </h5>
+            </div>
+            <div class="superadmin-card-body">
+                <canvas id="growthChart" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-4">
+        <div class="superadmin-card">
+            <div class="superadmin-card-header">
+                <h5 class="superadmin-card-title">
+                    <i class="fas fa-pie-chart me-2" aria-hidden="true"></i>User Distribution
+                </h5>
+            </div>
+            <div class="superadmin-card-body">
+                <canvas id="userDistributionChart" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity and System Status -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-8">
+        <div class="superadmin-card">
+            <div class="superadmin-card-header">
+                <h5 class="superadmin-card-title">
+                    <i class="fas fa-clock me-2" aria-hidden="true"></i>Recent Activity
+                </h5>
+            </div>
+            <div class="superadmin-card-body">
+                <div class="activity-timeline">
+                    <div class="activity-item d-flex mb-3">
+                        <div class="activity-icon bg-primary bg-opacity-10 rounded-circle p-2 me-3">
+                            <i class="fas fa-user-plus text-primary"></i>
+                        </div>
+                        <div class="activity-content flex-grow-1">
+                            <h6 class="mb-1">New Enterprise Registration</h6>
+                            <p class="text-muted mb-1">TechCorp Solutions registered and verified their account</p>
+                            <small class="text-muted">2 hours ago</small>
+                        </div>
+                    </div>
+                    
+                    <div class="activity-item d-flex mb-3">
+                        <div class="activity-icon bg-success bg-opacity-10 rounded-circle p-2 me-3">
+                            <i class="fas fa-briefcase text-success"></i>
+                        </div>
+                        <div class="activity-content flex-grow-1">
+                            <h6 class="mb-1">Job Published</h6>
+                            <p class="text-muted mb-1">Senior Developer position published by InnovateTech</p>
+                            <small class="text-muted">4 hours ago</small>
+                        </div>
+                    </div>
+                    
+                    <div class="activity-item d-flex mb-3">
+                        <div class="activity-icon bg-warning bg-opacity-10 rounded-circle p-2 me-3">
+                            <i class="fas fa-exclamation-triangle text-warning"></i>
+                        </div>
+                        <div class="activity-content flex-grow-1">
+                            <h6 class="mb-1">System Alert</h6>
+                            <p class="text-muted mb-1">High server load detected on database server</p>
+                            <small class="text-muted">6 hours ago</small>
+                        </div>
+                    </div>
+                    
+                    <div class="activity-item d-flex mb-3">
+                        <div class="activity-icon bg-info bg-opacity-10 rounded-circle p-2 me-3">
+                            <i class="fas fa-credit-card text-info"></i>
+                        </div>
+                        <div class="activity-content flex-grow-1">
+                            <h6 class="mb-1">Payment Received</h6>
+                            <p class="text-muted mb-1">Premium subscription payment from GlobalCorp</p>
+                            <small class="text-muted">8 hours ago</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-4">
+        <div class="superadmin-card">
+            <div class="superadmin-card-header">
+                <h5 class="superadmin-card-title">
+                    <i class="fas fa-server me-2" aria-hidden="true"></i>System Status
+                </h5>
+            </div>
+            <div class="superadmin-card-body">
+                <div class="system-status">
+                    <div class="status-item d-flex justify-content-between align-items-center mb-3">
+                        <div class="d-flex align-items-center">
+                            <div class="status-indicator bg-success rounded-circle me-2" style="width: 12px; height: 12px;"></div>
+                            <span>Web Server</span>
+                        </div>
+                        <span class="badge bg-success">Online</span>
+                    </div>
+                    
+                    <div class="status-item d-flex justify-content-between align-items-center mb-3">
+                        <div class="d-flex align-items-center">
+                            <div class="status-indicator bg-success rounded-circle me-2" style="width: 12px; height: 12px;"></div>
+                            <span>Database</span>
+                        </div>
+                        <span class="badge bg-success">Online</span>
+                    </div>
+                    
+                    <div class="status-item d-flex justify-content-between align-items-center mb-3">
+                        <div class="d-flex align-items-center">
+                            <div class="status-indicator bg-warning rounded-circle me-2" style="width: 12px; height: 12px;"></div>
+                            <span>Email Service</span>
+                        </div>
+                        <span class="badge bg-warning">Degraded</span>
+                    </div>
+                    
+                    <div class="status-item d-flex justify-content-between align-items-center mb-3">
+                        <div class="d-flex align-items-center">
+                            <div class="status-indicator bg-success rounded-circle me-2" style="width: 12px; height: 12px;"></div>
+                            <span>File Storage</span>
+                        </div>
+                        <span class="badge bg-success">Online</span>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <div class="system-metrics">
+                    <h6 class="mb-3">Performance Metrics</h6>
+                    <div class="metric-item mb-2">
+                        <div class="d-flex justify-content-between">
+                            <span>CPU Usage</span>
+                            <span>45%</span>
+                        </div>
+                        <div class="progress" style="height: 6px;">
+                            <div class="progress-bar bg-success" style="width: 45%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-item mb-2">
+                        <div class="d-flex justify-content-between">
+                            <span>Memory Usage</span>
+                            <span>72%</span>
+                        </div>
+                        <div class="progress" style="height: 6px;">
+                            <div class="progress-bar bg-warning" style="width: 72%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-item mb-2">
+                        <div class="d-flex justify-content-between">
+                            <span>Disk Usage</span>
+                            <span>38%</span>
+                        </div>
+                        <div class="progress" style="height: 6px;">
+                            <div class="progress-bar bg-success" style="width: 38%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row g-4">
+    <div class="col-12">
+        <div class="superadmin-card">
+            <div class="superadmin-card-header">
+                <h5 class="superadmin-card-title">
+                    <i class="fas fa-bolt me-2" aria-hidden="true"></i>Quick Actions
+                </h5>
+            </div>
+            <div class="superadmin-card-body">
+                <div class="row g-3">
+                    <div class="col-md-3 col-sm-6">
+                        <a href="{{ url_for('main.superadmin_enterprises') }}" class="btn btn-outline-primary w-100 h-100 d-flex flex-column align-items-center justify-content-center py-4">
+                            <i class="fas fa-building fa-2x mb-2"></i>
+                            <span>Manage Enterprises</span>
+                        </a>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <a href="{{ url_for('main.superadmin_jobs') }}" class="btn btn-outline-success w-100 h-100 d-flex flex-column align-items-center justify-content-center py-4">
+                            <i class="fas fa-briefcase fa-2x mb-2"></i>
+                            <span>Review Jobs</span>
+                        </a>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <a href="{{ url_for('main.superadmin_users') }}" class="btn btn-outline-warning w-100 h-100 d-flex flex-column align-items-center justify-content-center py-4">
+                            <i class="fas fa-users fa-2x mb-2"></i>
+                            <span>User Management</span>
+                        </a>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <a href="{{ url_for('main.superadmin_settings') }}" class="btn btn-outline-info w-100 h-100 d-flex flex-column align-items-center justify-content-center py-4">
+                            <i class="fas fa-cog fa-2x mb-2"></i>
+                            <span>System Settings</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize charts
+    initializeGrowthChart();
+    initializeUserDistributionChart();
+    
+    // Load dashboard data
+    loadDashboardData();
+    
+    // Set up auto-refresh
+    setInterval(loadDashboardData, 30000); // Refresh every 30 seconds
+});
+
+function initializeGrowthChart() {
+    const ctx = document.getElementById('growthChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+            datasets: [{
+                label: 'Enterprises',
+                data: [12, 19, 15, 25, 22, 30, 35, 28, 32, 38, 42, 45],
+                borderColor: 'rgb(52, 152, 219)',
+                backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                tension: 0.4
+            }, {
+                label: 'Jobs Posted',
+                data: [45, 52, 48, 65, 70, 85, 90, 78, 82, 95, 102, 110],
+                borderColor: 'rgb(46, 204, 113)',
+                backgroundColor: 'rgba(46, 204, 113, 0.1)',
+                tension: 0.4
+            }, {
+                label: 'Users',
+                data: [120, 135, 142, 158, 165, 180, 195, 188, 202, 218, 235, 250],
+                borderColor: 'rgb(241, 196, 15)',
+                backgroundColor: 'rgba(241, 196, 15, 0.1)',
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                },
+                title: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+}
+
+function initializeUserDistributionChart() {
+    const ctx = document.getElementById('userDistributionChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Job Seekers', 'Enterprises', 'Admins'],
+            datasets: [{
+                data: [65, 25, 10],
+                backgroundColor: [
+                    'rgb(52, 152, 219)',
+                    'rgb(46, 204, 113)',
+                    'rgb(231, 76, 60)'
+                ],
+                borderWidth: 2,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                }
+            }
+        }
+    });
+}
+
+function loadDashboardData() {
+    // Simulate loading dashboard data
+    // In a real application, this would make AJAX calls to get actual data
+    
+    // Update metrics
+    document.getElementById('totalEnterprises').textContent = '45';
+    document.getElementById('activeEnterprises').textContent = '42';
+    document.getElementById('totalUsers').textContent = '1,250';
+    document.getElementById('onlineUsers').textContent = '89';
+    document.getElementById('totalJobs').textContent = '320';
+    document.getElementById('publishedJobs').textContent = '298';
+    document.getElementById('totalRevenue').textContent = '$12,450';
+    document.getElementById('monthlyRevenue').textContent = '$2,890';
+    
+    // Update sidebar counts
+    document.getElementById('enterpriseCount').textContent = '45';
+    document.getElementById('jobCount').textContent = '320';
+    document.getElementById('userCount').textContent = '1,250';
+    document.getElementById('complaintCount').textContent = '3';
+}
+
+// Utility functions for dashboard interactions
+function refreshDashboard() {
+    showLoading(document.getElementById('superadminMain'));
+    loadDashboardData();
+    setTimeout(() => {
+        hideLoading(document.getElementById('superadminMain'));
+        announceToScreenReader('Dashboard data refreshed');
+    }, 1000);
+}
+
+function exportDashboardData() {
+    // Implement dashboard data export
+    alert('Dashboard data export functionality will be implemented');
+}
+
+// Add refresh button functionality
+document.addEventListener('DOMContentLoaded', function() {
+    // Add refresh button to header if needed
+    const headerActions = document.querySelector('.header-actions');
+    if (headerActions) {
+        const refreshBtn = document.createElement('button');
+        refreshBtn.className = 'btn btn-outline-secondary me-2';
+        refreshBtn.innerHTML = '<i class="fas fa-sync-alt me-1"></i>Refresh';
+        refreshBtn.onclick = refreshDashboard;
+        headerActions.insertBefore(refreshBtn, headerActions.firstChild);
+    }
+});
+</script>
+{% endblock %}

@@ -274,3 +274,56 @@ function hideLoading(element) {
     }
     element.disabled = false;
 }
+
+// Jobseeker sidebar active highlighting and smooth scroll
+(function() {
+    document.addEventListener('DOMContentLoaded', function() {
+        const sidebar = document.getElementById('jsSidebar');
+        if (!sidebar) return;
+
+        const links = Array.from(sidebar.querySelectorAll('.js-nav-link'));
+        const sections = links
+            .map(a => a.getAttribute('data-nav-target'))
+            .filter(Boolean)
+            .map(sel => document.querySelector(sel))
+            .filter(Boolean);
+
+        function setActiveByHash() {
+            const hash = window.location.hash;
+            links.forEach(a => a.classList.remove('active'));
+            const active = links.find(a => a.getAttribute('href').endsWith(hash) || a.getAttribute('data-nav-target') === hash);
+            if (active) active.classList.add('active');
+        }
+
+        function setActiveByScroll() {
+            let current = null;
+            sections.forEach(sec => {
+                const rect = sec.getBoundingClientRect();
+                if (rect.top <= 100 && rect.bottom >= 100) current = '#' + sec.id;
+            });
+            if (current) {
+                links.forEach(a => a.classList.remove('active'));
+                const active = links.find(a => a.getAttribute('data-nav-target') === current);
+                if (active) active.classList.add('active');
+            }
+        }
+
+        // Smooth scroll for sidebar anchors
+        links.forEach(a => {
+            const targetSel = a.getAttribute('data-nav-target');
+            if (!targetSel) return;
+            a.addEventListener('click', function(e) {
+                const target = document.querySelector(targetSel);
+                if (!target) return;
+                e.preventDefault();
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                history.replaceState(null, '', targetSel);
+                setActiveByHash();
+            });
+        });
+
+        window.addEventListener('hashchange', setActiveByHash);
+        window.addEventListener('scroll', setActiveByScroll, { passive: true });
+        setActiveByHash();
+    });
+})();

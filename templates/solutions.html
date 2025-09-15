@@ -1,0 +1,551 @@
+{% extends "base.html" %}
+
+{% block title %}Solutions - MOAQA{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section bg-gradient-primary text-white py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h1 class="display-4 fw-bold mb-4">AI-Powered Recruitment & Business Management Platform</h1>
+                <p class="lead mb-4">MOAQA.com, a product of SMSD SMC Pvt Limited, delivers end-to-end Recruitment, HR, Payroll, CRM, and Business Management Solutions designed for modern enterprises in Pakistan and beyond.</p>
+                <p class="mb-4">From AI-driven recruitment automation to HRMS, Payroll, CRM, POS, and Project Management, MOAQA empowers organizations to streamline operations, reduce costs, and hire the right talent with precision.</p>
+                <div class="d-flex gap-3">
+                    <button class="btn btn-light btn-lg" data-bs-toggle="modal" data-bs-target="#contactModal">
+                        <i class="fas fa-rocket me-2"></i>Request a Demo
+                    </button>
+                    <button class="btn btn-outline-light btn-lg" data-bs-toggle="modal" data-bs-target="#contactModal">
+                        <i class="fas fa-phone me-2"></i>Get in Touch
+                    </button>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="text-center">
+                    <i class="fas fa-brain fa-10x opacity-75"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Core Solutions Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-12 text-center mb-5">
+                <h2 class="display-5 fw-bold text-primary">🚀 Our Core Solutions</h2>
+                <p class="lead">Comprehensive business management solutions tailored for modern enterprises</p>
+            </div>
+        </div>
+
+        <!-- Solution 1: Recruitment & Job Portal -->
+        <div class="row mb-5">
+            <div class="col-lg-6">
+                <div class="solution-card h-100 p-4 border rounded-3 shadow-sm">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="solution-icon bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 60px; height: 60px;">
+                            <i class="fas fa-users fa-lg"></i>
+                        </div>
+                        <h3 class="h4 mb-0">1️⃣ Recruitment & Job Portal</h3>
+                    </div>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>AI-powered resume parsing and candidate-job matching</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Industry-specific Applicant Tracking System (ATS)</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Seamless job posting, screening, and onboarding</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Integrated Hiring Board & Recruitment Board for real-time visibility</li>
+                    </ul>
+                    <div class="mt-3">
+                        <span class="badge bg-light text-dark me-2">Recruitment Software Pakistan</span>
+                        <span class="badge bg-light text-dark me-2">Job Portal</span>
+                        <span class="badge bg-light text-dark me-2">ATS</span>
+                        <span class="badge bg-light text-dark">Hiring Automation</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="text-center">
+                    <i class="fas fa-user-tie fa-8x text-primary opacity-75"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Solution 2: HRMS & Payroll -->
+        <div class="row mb-5">
+            <div class="col-lg-6 order-lg-2">
+                <div class="solution-card h-100 p-4 border rounded-3 shadow-sm">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="solution-icon bg-success text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 60px; height: 60px;">
+                            <i class="fas fa-user-cog fa-lg"></i>
+                        </div>
+                        <h3 class="h4 mb-0">2️⃣ HRMS & Payroll</h3>
+                    </div>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Complete employee lifecycle management (Employee CRUD)</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Attendance, shift management, and leave tracking</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Automated payroll & compliance with Pakistani labor laws</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Centralized employee performance & appraisal system</li>
+                    </ul>
+                    <div class="mt-3">
+                        <span class="badge bg-light text-dark me-2">HRMS Pakistan</span>
+                        <span class="badge bg-light text-dark me-2">Payroll Software</span>
+                        <span class="badge bg-light text-dark">Employee Management System</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 order-lg-1">
+                <div class="text-center">
+                    <i class="fas fa-chart-line fa-8x text-success opacity-75"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Solution 3: CRM -->
+        <div class="row mb-5">
+            <div class="col-lg-6">
+                <div class="solution-card h-100 p-4 border rounded-3 shadow-sm">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="solution-icon bg-info text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 60px; height: 60px;">
+                            <i class="fas fa-handshake fa-lg"></i>
+                        </div>
+                        <h3 class="h4 mb-0">3️⃣ CRM (Customer Relationship Management)</h3>
+                    </div>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Manage leads, contacts, and deals in one dashboard</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Integrated sales tracking and client communications</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Custom pipelines for different industries</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Real-time analytics and reporting</li>
+                    </ul>
+                    <div class="mt-3">
+                        <span class="badge bg-light text-dark me-2">CRM Software Pakistan</span>
+                        <span class="badge bg-light text-dark me-2">Sales Automation</span>
+                        <span class="badge bg-light text-dark">Customer Management</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="text-center">
+                    <i class="fas fa-users-cog fa-8x text-info opacity-75"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Solution 4: POS & Inventory Management -->
+        <div class="row mb-5">
+            <div class="col-lg-6 order-lg-2">
+                <div class="solution-card h-100 p-4 border rounded-3 shadow-sm">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="solution-icon bg-warning text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 60px; height: 60px;">
+                            <i class="fas fa-cash-register fa-lg"></i>
+                        </div>
+                        <h3 class="h4 mb-0">4️⃣ POS & Inventory Management</h3>
+                    </div>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Smart billing and sales tracking system</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Inventory control with alerts for stock levels</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Multi-branch support for retail and e-commerce businesses</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Integration with HRMS & CRM for business-wide automation</li>
+                    </ul>
+                    <div class="mt-3">
+                        <span class="badge bg-light text-dark me-2">POS Software Pakistan</span>
+                        <span class="badge bg-light text-dark me-2">Retail POS</span>
+                        <span class="badge bg-light text-dark">Inventory Management</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 order-lg-1">
+                <div class="text-center">
+                    <i class="fas fa-shopping-cart fa-8x text-warning opacity-75"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Solution 5: Project & Business Management -->
+        <div class="row mb-5">
+            <div class="col-lg-6">
+                <div class="solution-card h-100 p-4 border rounded-3 shadow-sm">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="solution-icon bg-danger text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 60px; height: 60px;">
+                            <i class="fas fa-project-diagram fa-lg"></i>
+                        </div>
+                        <h3 class="h4 mb-0">5️⃣ Project & Business Management</h3>
+                    </div>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Project planning, task allocation, and deliverable tracking</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Team collaboration with real-time dashboards</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Built-in financials, invoicing, and payments</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Industry-specific add-ons:</li>
+                        <li class="mb-2 ms-4"><i class="fas fa-building text-primary me-2"></i>Construction Project Tracking</li>
+                        <li class="mb-2 ms-4"><i class="fas fa-bed text-primary me-2"></i>Hotel & Hostel Management</li>
+                        <li class="mb-2 ms-4"><i class="fas fa-utensils text-primary me-2"></i>Restaurant & Kitchen Management</li>
+                    </ul>
+                    <div class="mt-3">
+                        <span class="badge bg-light text-dark me-2">Project Management Software Pakistan</span>
+                        <span class="badge bg-light text-dark me-2">PMS</span>
+                        <span class="badge bg-light text-dark">Business Automation</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="text-center">
+                    <i class="fas fa-tasks fa-8x text-danger opacity-75"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Industries Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row">
+            <div class="col-12 text-center mb-5">
+                <h2 class="display-5 fw-bold text-primary">🏢 Industries We Serve</h2>
+                <p class="lead">We design customized recruitment & management solutions for various industries</p>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                <div class="industry-card text-center p-4 bg-white rounded-3 shadow-sm h-100">
+                    <i class="fas fa-laptop-code fa-3x text-primary mb-3"></i>
+                    <h5>Information Technology (IT) & Software</h5>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                <div class="industry-card text-center p-4 bg-white rounded-3 shadow-sm h-100">
+                    <i class="fas fa-heartbeat fa-3x text-danger mb-3"></i>
+                    <h5>Healthcare & Pharmaceuticals</h5>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                <div class="industry-card text-center p-4 bg-white rounded-3 shadow-sm h-100">
+                    <i class="fas fa-hammer fa-3x text-warning mb-3"></i>
+                    <h5>Construction & Real Estate</h5>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                <div class="industry-card text-center p-4 bg-white rounded-3 shadow-sm h-100">
+                    <i class="fas fa-industry fa-3x text-secondary mb-3"></i>
+                    <h5>Manufacturing & Industry</h5>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                <div class="industry-card text-center p-4 bg-white rounded-3 shadow-sm h-100">
+                    <i class="fas fa-shopping-bag fa-3x text-success mb-3"></i>
+                    <h5>Retail & E-Commerce</h5>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                <div class="industry-card text-center p-4 bg-white rounded-3 shadow-sm h-100">
+                    <i class="fas fa-graduation-cap fa-3x text-info mb-3"></i>
+                    <h5>Education & Academia</h5>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                <div class="industry-card text-center p-4 bg-white rounded-3 shadow-sm h-100">
+                    <i class="fas fa-broadcast-tower fa-3x text-primary mb-3"></i>
+                    <h5>Telecommunications</h5>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                <div class="industry-card text-center p-4 bg-white rounded-3 shadow-sm h-100">
+                    <i class="fas fa-oil-can fa-3x text-dark mb-3"></i>
+                    <h5>Oil, Gas & Energy</h5>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                <div class="industry-card text-center p-4 bg-white rounded-3 shadow-sm h-100">
+                    <i class="fas fa-university fa-3x text-success mb-3"></i>
+                    <h5>Banking & Financial Services</h5>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                <div class="industry-card text-center p-4 bg-white rounded-3 shadow-sm h-100">
+                    <i class="fas fa-concierge-bell fa-3x text-warning mb-3"></i>
+                    <h5>Hospitality & Tourism</h5>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Why Choose MOAQA Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-12 text-center mb-5">
+                <h2 class="display-5 fw-bold text-primary">🧠 Why Choose MOAQA.com?</h2>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="feature-card text-center p-4 h-100">
+                    <div class="feature-icon bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="fas fa-robot fa-2x"></i>
+                    </div>
+                    <h5>AI-Powered Recruitment</h5>
+                    <p class="text-muted">Smarter, faster, and bias-free hiring</p>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="feature-card text-center p-4 h-100">
+                    <div class="feature-icon bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="fas fa-cogs fa-2x"></i>
+                    </div>
+                    <h5>Industry-Specific Workflows</h5>
+                    <p class="text-muted">Tailored solutions for every sector</p>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="feature-card text-center p-4 h-100">
+                    <div class="feature-icon bg-info text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="fas fa-shield-alt fa-2x"></i>
+                    </div>
+                    <h5>Compliance Ready</h5>
+                    <p class="text-muted">Stay aligned with Pakistani labor laws</p>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="feature-card text-center p-4 h-100">
+                    <div class="feature-icon bg-warning text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="fas fa-cloud fa-2x"></i>
+                    </div>
+                    <h5>Cloud-Based & Secure</h5>
+                    <p class="text-muted">Accessible anywhere, anytime</p>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="feature-card text-center p-4 h-100">
+                    <div class="feature-icon bg-danger text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="fas fa-expand-arrows-alt fa-2x"></i>
+                    </div>
+                    <h5>Scalable & Modular</h5>
+                    <p class="text-muted">Pay for only what your business needs</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Contact Section -->
+<section class="py-5 bg-primary text-white">
+    <div class="container">
+        <div class="row">
+            <div class="col-12 text-center mb-5">
+                <h2 class="display-5 fw-bold">📞 Get Started Today</h2>
+                <p class="lead">Ready to transform your business operations?</p>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-lg-8 mx-auto text-center">
+                <div class="contact-info mb-4">
+                    <h4>📌 MOAQA.com – A Product of SMSD SMC Pvt Limited</h4>
+                    <p class="mb-2"><i class="fas fa-map-marker-alt me-2"></i>Address: 40, NICHS, Lahore, Pakistan</p>
+                    <p class="mb-2"><i class="fas fa-phone me-2"></i>Phone: +92 42 32347689</p>
+                    <p class="mb-4"><i class="fas fa-envelope me-2"></i>Email: info@moaqa.com</p>
+                </div>
+                <div class="cta-buttons">
+                    <button class="btn btn-light btn-lg me-3" data-bs-toggle="modal" data-bs-target="#contactModal">
+                        <i class="fas fa-rocket me-2"></i>Request a Demo
+                    </button>
+                    <button class="btn btn-outline-light btn-lg" data-bs-toggle="modal" data-bs-target="#contactModal">
+                        <i class="fas fa-phone me-2"></i>Get in Touch
+                    </button>
+                </div>
+                <p class="mt-4 mb-0">👉 Automate your hiring, HR, payroll, and business operations with MOAQA Solutions.</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<!-- Contact Modal -->
+<div class="modal fade" id="contactModal" tabindex="-1" aria-labelledby="contactModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="contactModalLabel">
+                    <i class="fas fa-envelope me-2"></i>Contact Us
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="contactForm">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="firstName" class="form-label">First Name *</label>
+                            <input type="text" class="form-control" id="firstName" name="firstName" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="lastName" class="form-label">Last Name *</label>
+                            <input type="text" class="form-control" id="lastName" name="lastName" required>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label">Email Address *</label>
+                            <input type="email" class="form-control" id="email" name="email" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="phone" class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control" id="phone" name="phone">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="company" class="form-label">Company Name</label>
+                        <input type="text" class="form-control" id="company" name="company">
+                    </div>
+                    <div class="mb-3">
+                        <label for="industry" class="form-label">Industry</label>
+                        <select class="form-select" id="industry" name="industry">
+                            <option value="">Select Industry</option>
+                            <option value="it">Information Technology (IT) & Software</option>
+                            <option value="healthcare">Healthcare & Pharmaceuticals</option>
+                            <option value="construction">Construction & Real Estate</option>
+                            <option value="manufacturing">Manufacturing & Industry</option>
+                            <option value="retail">Retail & E-Commerce</option>
+                            <option value="education">Education & Academia</option>
+                            <option value="telecom">Telecommunications</option>
+                            <option value="energy">Oil, Gas & Energy</option>
+                            <option value="banking">Banking & Financial Services</option>
+                            <option value="hospitality">Hospitality & Tourism</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="interest" class="form-label">Area of Interest</label>
+                        <select class="form-select" id="interest" name="interest">
+                            <option value="">Select Area of Interest</option>
+                            <option value="recruitment">Recruitment & Job Portal</option>
+                            <option value="hrms">HRMS & Payroll</option>
+                            <option value="crm">CRM (Customer Relationship Management)</option>
+                            <option value="pos">POS & Inventory Management</option>
+                            <option value="project">Project & Business Management</option>
+                            <option value="all">All Solutions</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="message" class="form-label">Message *</label>
+                        <textarea class="form-control" id="message" name="message" rows="4" placeholder="Tell us about your requirements..." required></textarea>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="newsletter" name="newsletter">
+                        <label class="form-check-label" for="newsletter">
+                            Subscribe to our newsletter for updates and insights
+                        </label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="submitContactForm()">
+                    <i class="fas fa-paper-plane me-2"></i>Send Message
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function submitContactForm() {
+    const form = document.getElementById('contactForm');
+    const formData = new FormData(form);
+    
+    // Basic validation
+    const requiredFields = ['firstName', 'lastName', 'email', 'message'];
+    let isValid = true;
+    
+    requiredFields.forEach(field => {
+        const input = document.getElementById(field);
+        if (!input.value.trim()) {
+            input.classList.add('is-invalid');
+            isValid = false;
+        } else {
+            input.classList.remove('is-invalid');
+        }
+    });
+    
+    if (!isValid) {
+        alert('Please fill in all required fields.');
+        return;
+    }
+    
+    // Here you would typically send the data to your backend
+    // For now, we'll just show a success message
+    alert('Thank you for your interest! We will contact you soon.');
+    
+    // Close modal
+    const modal = bootstrap.Modal.getInstance(document.getElementById('contactModal'));
+    modal.hide();
+    
+    // Reset form
+    form.reset();
+}
+
+// Add some custom styling
+document.addEventListener('DOMContentLoaded', function() {
+    // Add smooth scrolling
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            document.querySelector(this.getAttribute('href')).scrollIntoView({
+                behavior: 'smooth'
+            });
+        });
+    });
+});
+</script>
+
+<style>
+.hero-section {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.solution-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.solution-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1) !important;
+}
+
+.industry-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.industry-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1) !important;
+}
+
+.feature-card {
+    transition: transform 0.3s ease;
+}
+
+.feature-card:hover {
+    transform: translateY(-3px);
+}
+
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.solution-icon {
+    transition: transform 0.3s ease;
+}
+
+.solution-card:hover .solution-icon {
+    transform: scale(1.1);
+}
+
+.feature-icon {
+    transition: transform 0.3s ease;
+}
+
+.feature-card:hover .feature-icon {
+    transform: scale(1.1);
+}
+</style>
+{% endblock %}

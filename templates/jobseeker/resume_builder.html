@@ -1,0 +1,69 @@
+{% extends "jobseeker/base_jobseeker.html" %}
+
+{% block title %}Resume Builder - MOAQA{% endblock %}
+
+{% block js_content %}
+<div class="container">
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">Resume Builder</h4>
+                    {% if resume %}
+                    <div>
+                        <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('main.export_resume_as_json', resume_id=resume.id) }}">Export JSON</a>
+                        <a class="btn btn-primary btn-sm" href="{{ url_for('main.export_resume_as_pdf', resume_id=resume.id) }}">Export PDF</a>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    <form method="post" class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label">Template</label>
+                            <select class="form-select" name="template_name">
+                                <option value="basic" {% if resume and resume.template_name=='basic' %}selected{% endif %}>Basic</option>
+                                <option value="modern" {% if resume and resume.template_name=='modern' %}selected{% endif %}>Modern</option>
+                                <option value="elegant" {% if resume and resume.template_name=='elegant' %}selected{% endif %}>Elegant</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Summary</label>
+                            <textarea class="form-control" rows="4" name="summary">{{ (resume.summary if resume else '') or (parsed.summary if parsed else '') }}</textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Skills (comma-separated)</label>
+                            <textarea class="form-control" rows="2" name="skills">{{ (resume.skills|join(', ') if resume and resume.skills else '') or (parsed.skills|join(', ') if parsed and parsed.skills else '') }}</textarea>
+                        </div>
+                        <div class="col-12 d-flex justify-content-end">
+                            <button class="btn btn-primary" type="submit" name="action" value="save">Save</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card">
+                <div class="card-header"><h5 class="mb-0">Auto-fill from Text / LinkedIn</h5></div>
+                <div class="card-body">
+                    <form method="post">
+                        <div class="mb-2">
+                            <textarea class="form-control" rows="6" name="plain_text" placeholder="Paste resume text here or a LinkedIn summary..."></textarea>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="consent" name="consent" required>
+                            <label for="consent" class="form-check-label">I consent to process provided text/URLs for auto-fill (privacy policy)</label>
+                        </div>
+                        <button class="btn btn-outline-primary" type="submit" name="action" value="parse">Parse & Suggest</button>
+                    </form>
+                    {% if parsed %}
+                    <hr>
+                    <h6>Suggestions</h6>
+                    <p><strong>Summary:</strong> {{ parsed.summary }}</p>
+                    <p><strong>Skills:</strong> {{ parsed.skills|join(', ') }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

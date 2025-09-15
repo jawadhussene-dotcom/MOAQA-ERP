@@ -1,0 +1,318 @@
+{% extends "enterprise/base_enterprise.html" %}
+
+{% block title %}Schedule Interview - MOAQA{% endblock %}
+
+{% block header_actions %}
+<a href="{{ url_for('main.candidate_management') }}" class="btn btn-outline-secondary">
+    <i class="fas fa-arrow-left me-2"></i>Back to Candidates
+</a>
+{% endblock %}
+
+{% block enterprise_content %}
+<!-- Schedule Interview Header -->
+<div class="enterprise-content-header">
+    <div>
+        <h1 class="enterprise-content-title">
+            <i class="fas fa-calendar-plus me-2" aria-hidden="true"></i>Schedule Interview
+        </h1>
+        <p class="enterprise-content-subtitle">Schedule an interview with {{ application.jobseeker.full_name }}</p>
+    </div>
+</div>
+
+<!-- Candidate Information -->
+<div class="enterprise-card mb-4">
+    <div class="enterprise-card-header">
+        <h5 class="enterprise-card-title mb-0">
+            <i class="fas fa-user me-2" aria-hidden="true"></i>Candidate Information
+        </h5>
+    </div>
+    <div class="enterprise-card-body">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="d-flex align-items-center">
+                    <div class="avatar-lg me-3">
+                        {% if application.jobseeker.avatar_filename %}
+                        <img src="{{ url_for('main.serve_avatar', filename=application.jobseeker.avatar_filename) }}" 
+                             alt="Profile" class="rounded-circle" style="width: 60px; height: 60px; object-fit: cover;">
+                        {% else %}
+                        <div class="bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center" 
+                             style="width: 60px; height: 60px;">
+                            <i class="fas fa-user text-primary fa-2x"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <h5 class="mb-1">{{ application.jobseeker.full_name }}</h5>
+                        <p class="text-muted mb-1">{{ application.jobseeker.email }}</p>
+                        <p class="text-muted mb-0">{{ application.job.title }} • {{ application.job.location or 'Remote' }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <div class="mb-2">
+                    <span class="badge bg-{% if application.status == 'new' %}primary{% elif application.status == 'shortlisted' %}warning{% else %}info{% endif %} fs-6">
+                        {{ application.status.title() }}
+                    </span>
+                </div>
+                <small class="text-muted">Applied {{ application.applied_at.strftime('%B %d, %Y') }}</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Interview Scheduling Form -->
+<div class="enterprise-card">
+    <div class="enterprise-card-header">
+        <h5 class="enterprise-card-title mb-0">
+            <i class="fas fa-calendar me-2" aria-hidden="true"></i>Interview Details
+        </h5>
+    </div>
+    <div class="enterprise-card-body">
+        <form method="POST" class="needs-validation" novalidate>
+            <div class="row g-3">
+                <!-- Date and Time -->
+                <div class="col-md-6">
+                    <label for="interview_datetime" class="form-label">Interview Date & Time *</label>
+                    <input type="datetime-local" class="form-control" id="interview_datetime" name="interview_datetime" required>
+                    <div class="invalid-feedback">Please select a date and time for the interview.</div>
+                </div>
+                
+                <div class="col-md-3">
+                    <label for="timezone" class="form-label">Timezone *</label>
+                    <select class="form-select" id="timezone" name="timezone" required>
+                        {% for tz_value, tz_label in timezones %}
+                        <option value="{{ tz_value }}" {% if tz_value == 'UTC' %}selected{% endif %}>{{ tz_label }}</option>
+                        {% endfor %}
+                    </select>
+                    <div class="invalid-feedback">Please select a timezone.</div>
+                </div>
+                
+                <div class="col-md-3">
+                    <label for="duration" class="form-label">Duration (minutes) *</label>
+                    <select class="form-select" id="duration" name="duration" required>
+                        <option value="30">30 minutes</option>
+                        <option value="45">45 minutes</option>
+                        <option value="60" selected>1 hour</option>
+                        <option value="90">1.5 hours</option>
+                        <option value="120">2 hours</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="row g-3 mt-3">
+                <!-- Interview Type -->
+                <div class="col-md-6">
+                    <label for="interview_type" class="form-label">Interview Type *</label>
+                    <select class="form-select" id="interview_type" name="interview_type" required>
+                        <option value="virtual">Virtual (Video Call)</option>
+                        <option value="onsite">On-site</option>
+                        <option value="phone">Phone Call</option>
+                    </select>
+                    <div class="invalid-feedback">Please select an interview type.</div>
+                </div>
+                
+                <div class="col-md-6">
+                    <label for="location" class="form-label">Location</label>
+                    <input type="text" class="form-control" id="location" name="location" 
+                           placeholder="Office address or meeting room">
+                    <div class="form-text">Required for on-site interviews</div>
+                </div>
+            </div>
+            
+            <!-- Virtual Link -->
+            <div class="row g-3 mt-3" id="virtual_link_section" style="display: none;">
+                <div class="col-12">
+                    <label for="virtual_link" class="form-label">Virtual Meeting Link</label>
+                    <input type="url" class="form-control" id="virtual_link" name="virtual_link" 
+                           placeholder="https://meet.google.com/abc-defg-hij or https://zoom.us/j/123456789">
+                    <div class="form-text">Share this link with the candidate for virtual interviews</div>
+                </div>
+            </div>
+            
+            <!-- Notes -->
+            <div class="row g-3 mt-3">
+                <div class="col-12">
+                    <label for="notes" class="form-label">Interview Notes</label>
+                    <textarea class="form-control" id="notes" name="notes" rows="3" 
+                              placeholder="Any special instructions, topics to cover, or additional information for the candidate..."></textarea>
+                </div>
+            </div>
+            
+            <!-- Calendar Integration -->
+            <div class="row g-3 mt-4">
+                <div class="col-12">
+                    <div class="card bg-light">
+                        <div class="card-body">
+                            <h6 class="card-title">
+                                <i class="fas fa-calendar-alt me-2"></i>Calendar Integration
+                            </h6>
+                            <p class="card-text mb-3">After scheduling, you can:</p>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <button type="button" class="btn btn-outline-primary w-100" id="googleCalendarBtn">
+                                        <i class="fab fa-google me-2"></i>Add to Google Calendar
+                                    </button>
+                                </div>
+                                <div class="col-md-6">
+                                    <button type="button" class="btn btn-outline-secondary w-100" id="icalBtn">
+                                        <i class="fas fa-download me-2"></i>Download iCal File
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Form Actions -->
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                <a href="{{ url_for('main.candidate_management') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-times me-2"></i>Cancel
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-calendar-plus me-2"></i>Schedule Interview
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Timezone Helper -->
+<div class="enterprise-card mt-4">
+    <div class="enterprise-card-header">
+        <h6 class="enterprise-card-title mb-0">
+            <i class="fas fa-clock me-2" aria-hidden="true"></i>Timezone Helper
+        </h6>
+    </div>
+    <div class="enterprise-card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <h6>Current Time in Selected Timezone:</h6>
+                <div id="currentTime" class="h5 text-primary"></div>
+            </div>
+            <div class="col-md-6">
+                <h6>Popular Interview Times:</h6>
+                <div class="btn-group-vertical w-100" role="group">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="setTime('09:00')">9:00 AM</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="setTime('10:00')">10:00 AM</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="setTime('14:00')">2:00 PM</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="setTime('15:00')">3:00 PM</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const interviewType = document.getElementById('interview_type');
+    const virtualLinkSection = document.getElementById('virtual_link_section');
+    const locationField = document.getElementById('location');
+    const timezoneSelect = document.getElementById('timezone');
+    const currentTimeDiv = document.getElementById('currentTime');
+    
+    // Show/hide virtual link section based on interview type
+    function toggleVirtualLink() {
+        if (interviewType.value === 'virtual') {
+            virtualLinkSection.style.display = 'block';
+            virtualLinkSection.querySelector('input').required = true;
+        } else {
+            virtualLinkSection.style.display = 'none';
+            virtualLinkSection.querySelector('input').required = false;
+        }
+        
+        // Update location field requirement
+        if (interviewType.value === 'onsite') {
+            locationField.required = true;
+        } else {
+            locationField.required = false;
+        }
+    }
+    
+    interviewType.addEventListener('change', toggleVirtualLink);
+    toggleVirtualLink(); // Initial call
+    
+    // Update current time display
+    function updateCurrentTime() {
+        const timezone = timezoneSelect.value;
+        const now = new Date();
+        const timeString = now.toLocaleString('en-US', {
+            timeZone: timezone,
+            weekday: 'long',
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit'
+        });
+        currentTimeDiv.textContent = timeString;
+    }
+    
+    timezoneSelect.addEventListener('change', updateCurrentTime);
+    updateCurrentTime(); // Initial call
+    setInterval(updateCurrentTime, 1000); // Update every second
+    
+    // Set time helper function
+    window.setTime = function(time) {
+        const dateInput = document.getElementById('interview_datetime');
+        const now = new Date();
+        const [hours, minutes] = time.split(':');
+        now.setHours(parseInt(hours), parseInt(minutes), 0, 0);
+        dateInput.value = now.toISOString().slice(0, 16);
+    };
+    
+    // Google Calendar integration
+    document.getElementById('googleCalendarBtn').addEventListener('click', function() {
+        const dateInput = document.getElementById('interview_datetime');
+        const duration = document.getElementById('duration').value;
+        const timezone = document.getElementById('timezone').value;
+        
+        if (!dateInput.value) {
+            alert('Please select a date and time first');
+            return;
+        }
+        
+        const startTime = new Date(dateInput.value);
+        const endTime = new Date(startTime.getTime() + parseInt(duration) * 60000);
+        
+        const startISO = startTime.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+        const endISO = endTime.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+        
+        const title = `Interview with {{ application.jobseeker.full_name }}`;
+        const details = `Interview for {{ application.job.title }} position`;
+        
+        const googleCalendarUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${startISO}/${endISO}&details=${encodeURIComponent(details)}&location=${encodeURIComponent(locationField.value || '')}`;
+        
+        window.open(googleCalendarUrl, '_blank');
+    });
+    
+    // iCal download
+    document.getElementById('icalBtn').addEventListener('click', function() {
+        const dateInput = document.getElementById('interview_datetime');
+        const duration = document.getElementById('duration').value;
+        
+        if (!dateInput.value) {
+            alert('Please select a date and time first');
+            return;
+        }
+        
+        // This would typically generate an iCal file
+        alert('iCal download feature will be implemented with the interview scheduling system');
+    });
+    
+    // Form validation
+    const form = document.querySelector('.needs-validation');
+    form.addEventListener('submit', function(event) {
+        if (!form.checkValidity()) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+        form.classList.add('was-validated');
+    });
+});
+</script>
+{% endblock %}

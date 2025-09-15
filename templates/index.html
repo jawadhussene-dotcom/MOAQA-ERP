@@ -4,56 +4,90 @@
 
 {% block content %}
 <!-- Hero Section -->
-<section class="hero-section">
+<section class="bg-gradient-primary text-white py-5">
     <div class="container">
-        <div class="row">
-            <div class="col-lg-8 mx-auto">
-                <h1 class="hero-title fade-in">Find Your Dream Job</h1>
-                <p class="hero-subtitle fade-in">Connect with top employers and discover opportunities that match your skills and aspirations.</p>
-                <div class="d-flex gap-3 justify-content-center">
-                    <a href="{{ url_for('main.jobs') }}" class="btn btn-primary btn-lg">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h1 class="display-4 fw-bold mb-4">
+                    <i class="fas fa-rocket me-3"></i>AI-Powered Recruitment & Business Management Platform
+                </h1>
+                <p class="lead mb-4">MOAQA.com delivers end-to-end Recruitment, HR, Payroll, CRM, and Business Management Solutions designed for modern enterprises in Pakistan and beyond.</p>
+                <p class="mb-4">From AI-driven recruitment automation to HRMS, Payroll, CRM, POS, and Project Management, MOAQA empowers organizations to streamline operations, reduce costs, and hire the right talent with precision.</p>
+                <div class="d-flex gap-3 flex-wrap">
+                    <a href="{{ url_for('main.jobs') }}" class="btn btn-light btn-lg">
                         <i class="fas fa-search me-2"></i>Browse Jobs
                     </a>
-                    <a href="{{ url_for('auth.enterprise_register') }}" class="btn btn-outline-primary btn-lg">
+                    <a href="{{ url_for('main.solutions') }}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-cogs me-2"></i>Our Solutions
+                    </a>
+                    <a href="{{ url_for('main.services') }}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-handshake me-2"></i>Our Services
+                    </a>
+                    <a href="{{ url_for('auth.enterprise_register') }}" class="btn btn-outline-light btn-lg">
                         <i class="fas fa-building me-2"></i>Post Jobs
                     </a>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="text-center">
+                    <i class="fas fa-brain fa-10x opacity-75"></i>
                 </div>
             </div>
         </div>
     </div>
 </section>
 
-<!-- Job Search Bar -->
-<section class="container">
-    <div class="row">
-        <div class="col-lg-10 mx-auto">
-            <div class="job-search-container slide-up">
-                <form id="jobSearchForm" action="{{ url_for('main.jobs') }}" method="GET">
-                    <div class="row g-3">
-                        <div class="col-md-4">
-                            <input type="text" class="form-control search-input" id="keyword" name="keyword" 
-                                   placeholder="Job title, keywords, or company">
-                        </div>
-                        <div class="col-md-3">
-                            <input type="text" class="form-control search-input" id="location" name="location" 
-                                   placeholder="City, state, or remote">
-                        </div>
-                        <div class="col-md-3">
-                            <select class="form-control search-input" name="job_type">
-                                <option value="">Job Type</option>
-                                <option value="full-time">Full Time</option>
-                                <option value="part-time">Part Time</option>
-                                <option value="contract">Contract</option>
-                                <option value="remote">Remote</option>
-                            </select>
-                        </div>
-                        <div class="col-md-2">
-                            <button type="submit" class="btn btn-primary w-100">
-                                <i class="fas fa-search"></i> Search
-                            </button>
-                        </div>
+<!-- Quick Job Search -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-search me-2"></i>Quick Job Search
+                        </h5>
                     </div>
-                </form>
+                    <div class="card-body p-4">
+                        <form id="jobSearchForm" action="{{ url_for('main.jobs') }}" method="GET">
+                            <div class="row g-3">
+                                <div class="col-lg-4 col-md-6">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-key me-1"></i>Keywords
+                                    </label>
+                                    <input type="text" class="form-control" name="keyword" 
+                                           placeholder="Job title, skills, company...">
+                                </div>
+                                <div class="col-lg-3 col-md-6">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-map-marker-alt me-1"></i>Location
+                                    </label>
+                                    <input type="text" class="form-control" name="location" 
+                                           placeholder="City, state, remote...">
+                                </div>
+                                <div class="col-lg-3 col-md-6">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fas fa-briefcase me-1"></i>Job Type
+                                    </label>
+                                    <select class="form-select" name="job_type">
+                                        <option value="">All Types</option>
+                                        <option value="full-time">Full Time</option>
+                                        <option value="part-time">Part Time</option>
+                                        <option value="contract">Contract</option>
+                                        <option value="remote">Remote</option>
+                                        <option value="internship">Internship</option>
+                                    </select>
+                                </div>
+                                <div class="col-lg-2 col-md-6">
+                                    <label class="form-label fw-semibold">&nbsp;</label>
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        <i class="fas fa-search me-1"></i>Search
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -63,8 +97,8 @@
 <section class="container my-5">
     <div class="row">
         <div class="col-12 text-center mb-5">
-            <h2 class="mb-3">Why Choose MOAQA?</h2>
-            <p class="lead text-muted">We provide comprehensive solutions for both job seekers and employers</p>
+            <h2 class="display-5 fw-bold text-primary">🚀 Our Core Solutions</h2>
+            <p class="lead">Comprehensive business management solutions tailored for modern enterprises</p>
         </div>
     </div>
     <div class="row g-4">
@@ -72,9 +106,9 @@
             <div class="card card-gradient service-card h-100">
                 <div class="card-body">
                     <div class="service-icon">
-                        <i class="fas fa-users"></i>
+                        <i class="fas fa-search"></i>
                     </div>
-                    <h4>For Job Seekers</h4>
+                    <h4>Job Portal</h4>
                     <p>Access thousands of job opportunities, build your professional profile, and connect with top employers in your industry.</p>
                     <ul class="list-unstyled text-start">
                         <li><i class="fas fa-check text-success me-2"></i>Easy job search and filtering</li>
@@ -82,6 +116,11 @@
                         <li><i class="fas fa-check text-success me-2"></i>Professional profile builder</li>
                         <li><i class="fas fa-check text-success me-2"></i>Application tracking</li>
                     </ul>
+                    <div class="mt-3">
+                        <a href="{{ url_for('main.jobs') }}" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-arrow-right me-1"></i>Browse Jobs
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
@@ -89,16 +128,21 @@
             <div class="card card-gradient service-card h-100">
                 <div class="card-body">
                     <div class="service-icon">
-                        <i class="fas fa-building"></i>
+                        <i class="fas fa-cogs"></i>
                     </div>
-                    <h4>For Enterprises</h4>
-                    <p>Streamline your recruitment process with our powerful applicant tracking system and reach qualified candidates.</p>
+                    <h4>Business Solutions</h4>
+                    <p>Comprehensive business management solutions including HRMS, Payroll, CRM, POS, and Project Management.</p>
                     <ul class="list-unstyled text-start">
-                        <li><i class="fas fa-check text-success me-2"></i>Post unlimited job listings</li>
-                        <li><i class="fas fa-check text-success me-2"></i>Advanced applicant filtering</li>
-                        <li><i class="fas fa-check text-success me-2"></i>Interview scheduling tools</li>
-                        <li><i class="fas fa-check text-success me-2"></i>Candidate management system</li>
+                        <li><i class="fas fa-check text-success me-2"></i>AI-powered recruitment</li>
+                        <li><i class="fas fa-check text-success me-2"></i>HR & Payroll automation</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Customer relationship management</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Project & business management</li>
                     </ul>
+                    <div class="mt-3">
+                        <a href="{{ url_for('main.solutions') }}" class="btn btn-outline-success btn-sm">
+                            <i class="fas fa-arrow-right me-1"></i>View Solutions
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
@@ -106,16 +150,129 @@
             <div class="card card-gradient service-card h-100">
                 <div class="card-body">
                     <div class="service-icon">
-                        <i class="fas fa-chart-line"></i>
+                        <i class="fas fa-handshake"></i>
                     </div>
-                    <h4>ERP Solutions</h4>
-                    <p>Comprehensive business management tools to streamline your operations and boost productivity.</p>
+                    <h4>Professional Services</h4>
+                    <p>Expert services including recruitment, HR outsourcing, website development, and digital transformation.</p>
                     <ul class="list-unstyled text-start">
-                        <li><i class="fas fa-check text-success me-2"></i>HR management system</li>
-                        <li><i class="fas fa-check text-success me-2"></i>Payroll automation</li>
-                        <li><i class="fas fa-check text-success me-2"></i>Performance tracking</li>
-                        <li><i class="fas fa-check text-success me-2"></i>Analytics and reporting</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Recruitment & hiring services</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Website & app development</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Machine learning solutions</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Dashboard & analytics</li>
                     </ul>
+                    <div class="mt-3">
+                        <a href="{{ url_for('main.services') }}" class="btn btn-outline-info btn-sm">
+                            <i class="fas fa-arrow-right me-1"></i>Our Services
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Statistics Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="stat-item">
+                    <i class="fas fa-briefcase fa-3x text-primary mb-3"></i>
+                    <h3 class="display-6 fw-bold text-primary">{{ featured_jobs|length }}+</h3>
+                    <p class="text-muted mb-0">Active Jobs</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="stat-item">
+                    <i class="fas fa-building fa-3x text-success mb-3"></i>
+                    <h3 class="display-6 fw-bold text-success">500+</h3>
+                    <p class="text-muted mb-0">Companies</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="stat-item">
+                    <i class="fas fa-users fa-3x text-info mb-3"></i>
+                    <h3 class="display-6 fw-bold text-info">10K+</h3>
+                    <p class="text-muted mb-0">Job Seekers</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="stat-item">
+                    <i class="fas fa-check-circle fa-3x text-warning mb-3"></i>
+                    <h3 class="display-6 fw-bold text-warning">5K+</h3>
+                    <p class="text-muted mb-0">Successful Hires</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Main Platform Features -->
+<section class="container my-5">
+    <div class="row">
+        <div class="col-12 text-center mb-5">
+            <h2 class="mb-3">Explore Our Platform</h2>
+            <p class="lead text-muted">Discover our comprehensive suite of recruitment and business management tools</p>
+        </div>
+    </div>
+    <div class="row g-4 mb-5">
+        <div class="col-lg-4">
+            <div class="feature-highlight-card text-center p-4 h-100">
+                <div class="feature-icon-large mb-3">
+                    <i class="fas fa-briefcase text-primary"></i>
+                </div>
+                <h4>Job Portal</h4>
+                <p class="text-muted">Find your next career opportunity or post jobs to attract top talent</p>
+                <ul class="list-unstyled text-start">
+                    <li><i class="fas fa-check text-success me-2"></i>Advanced job search with filters</li>
+                    <li><i class="fas fa-check text-success me-2"></i>AI-powered job matching</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Easy application process</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Real-time job notifications</li>
+                </ul>
+                <div class="mt-4">
+                    <a href="{{ url_for('main.jobs') }}" class="btn btn-primary">
+                        <i class="fas fa-search me-2"></i>Browse Jobs
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="feature-highlight-card text-center p-4 h-100">
+                <div class="feature-icon-large mb-3">
+                    <i class="fas fa-cogs text-success"></i>
+                </div>
+                <h4>Business Solutions</h4>
+                <p class="text-muted">Complete business management solutions for modern enterprises</p>
+                <ul class="list-unstyled text-start">
+                    <li><i class="fas fa-check text-success me-2"></i>HRMS & Payroll Management</li>
+                    <li><i class="fas fa-check text-success me-2"></i>CRM & Customer Management</li>
+                    <li><i class="fas fa-check text-success me-2"></i>POS & Inventory Control</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Project Management Tools</li>
+                </ul>
+                <div class="mt-4">
+                    <a href="{{ url_for('main.solutions') }}" class="btn btn-success">
+                        <i class="fas fa-cogs me-2"></i>View Solutions
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="feature-highlight-card text-center p-4 h-100">
+                <div class="feature-icon-large mb-3">
+                    <i class="fas fa-handshake text-info"></i>
+                </div>
+                <h4>Professional Services</h4>
+                <p class="text-muted">Expert services to help your business grow and succeed</p>
+                <ul class="list-unstyled text-start">
+                    <li><i class="fas fa-check text-success me-2"></i>Recruitment & HR Services</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Website & App Development</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Machine Learning Solutions</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Dashboard & Analytics</li>
+                </ul>
+                <div class="mt-4">
+                    <a href="{{ url_for('main.services') }}" class="btn btn-info">
+                        <i class="fas fa-handshake me-2"></i>Our Services
+                    </a>
                 </div>
             </div>
         </div>
@@ -191,39 +348,58 @@
 <section class="bg-light py-5">
     <div class="container">
         <div class="row g-4">
-            <div class="col-lg-6">
+            <div class="col-lg-4">
                 <div class="card h-100 border-0 shadow-sm">
-                    <div class="card-body text-center p-5">
+                    <div class="card-body text-center p-4">
                         <div class="service-icon">
-                            <i class="fas fa-user-tie text-primary"></i>
+                            <i class="fas fa-search text-primary"></i>
                         </div>
-                        <h3 class="mb-3">For Job Seekers</h3>
-                        <p class="mb-4">Ready to take the next step in your career? Join thousands of professionals who have found their dream jobs through MOAQA.</p>
+                        <h4 class="mb-3">Job Portal</h4>
+                        <p class="mb-4">Find your next career opportunity or discover talent for your organization.</p>
                         <div class="d-grid gap-2">
-                            <a href="{{ url_for('auth.jobseeker_register') }}" class="btn btn-primary">
-                                <i class="fas fa-user-plus me-2"></i>Create Account
-                            </a>
-                            <a href="{{ url_for('main.jobs') }}" class="btn btn-outline-primary">
+                            <a href="{{ url_for('main.jobs') }}" class="btn btn-primary">
                                 <i class="fas fa-search me-2"></i>Browse Jobs
+                            </a>
+                            <a href="{{ url_for('auth.jobseeker_register') }}" class="btn btn-outline-primary">
+                                <i class="fas fa-user-plus me-2"></i>Join as Job Seeker
                             </a>
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="col-lg-6">
+            <div class="col-lg-4">
                 <div class="card h-100 border-0 shadow-sm">
-                    <div class="card-body text-center p-5">
+                    <div class="card-body text-center p-4">
                         <div class="service-icon">
-                            <i class="fas fa-building text-primary"></i>
+                            <i class="fas fa-cogs text-success"></i>
                         </div>
-                        <h3 class="mb-3">For Enterprises</h3>
-                        <p class="mb-4">Find the perfect candidates for your organization. Post jobs, manage applications, and build your team with our comprehensive platform.</p>
+                        <h4 class="mb-3">Business Solutions</h4>
+                        <p class="mb-4">Streamline your operations with our comprehensive business management solutions.</p>
                         <div class="d-grid gap-2">
-                            <a href="{{ url_for('auth.enterprise_register') }}" class="btn btn-primary">
-                                <i class="fas fa-plus me-2"></i>Register Company
+                            <a href="{{ url_for('main.solutions') }}" class="btn btn-success">
+                                <i class="fas fa-cogs me-2"></i>View Solutions
                             </a>
-                            <a href="{{ url_for('main.create_job') }}" class="btn btn-outline-primary">
-                                <i class="fas fa-briefcase me-2"></i>Post a Job
+                            <a href="{{ url_for('auth.enterprise_register') }}" class="btn btn-outline-success">
+                                <i class="fas fa-building me-2"></i>Get Started
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="service-icon">
+                            <i class="fas fa-handshake text-info"></i>
+                        </div>
+                        <h4 class="mb-3">Professional Services</h4>
+                        <p class="mb-4">Partner with our experts for recruitment, development, and digital transformation.</p>
+                        <div class="d-grid gap-2">
+                            <a href="{{ url_for('main.services') }}" class="btn btn-info">
+                                <i class="fas fa-handshake me-2"></i>Our Services
+                            </a>
+                            <a href="#" class="btn btn-outline-info" data-bs-toggle="modal" data-bs-target="#contactModal">
+                                <i class="fas fa-phone me-2"></i>Contact Us
                             </a>
                         </div>
                     </div>
@@ -233,33 +409,243 @@
     </div>
 </section>
 
-<!-- Statistics Section -->
-<section class="container my-5">
-    <div class="row text-center">
-        <div class="col-lg-3 col-md-6 mb-4">
-            <div class="stats-card">
-                <div class="stats-number">10K+</div>
-                <div class="stats-label">Active Jobs</div>
-            </div>
-        </div>
-        <div class="col-lg-3 col-md-6 mb-4">
-            <div class="stats-card">
-                <div class="stats-number">5K+</div>
-                <div class="stats-label">Companies</div>
-            </div>
-        </div>
-        <div class="col-lg-3 col-md-6 mb-4">
-            <div class="stats-card">
-                <div class="stats-number">50K+</div>
-                <div class="stats-label">Job Seekers</div>
-            </div>
-        </div>
-        <div class="col-lg-3 col-md-6 mb-4">
-            <div class="stats-card">
-                <div class="stats-number">25K+</div>
-                <div class="stats-label">Successful Hires</div>
+<!-- Contact Section -->
+<section class="py-5 bg-primary text-white">
+    <div class="container">
+        <div class="row">
+            <div class="col-12 text-center">
+                <h2 class="h3 mb-4">
+                    <i class="fas fa-phone me-2"></i>Ready to Get Started?
+                </h2>
+                <p class="lead mb-4">
+                    Whether you're looking for jobs, business solutions, or professional services, 
+                    MOAQA has everything you need to succeed in today's competitive market.
+                </p>
+                <div class="d-flex justify-content-center gap-3 flex-wrap">
+                    <a href="{{ url_for('main.jobs') }}" class="btn btn-light btn-lg">
+                        <i class="fas fa-search me-2"></i>Browse Jobs
+                    </a>
+                    <a href="{{ url_for('main.solutions') }}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-cogs me-2"></i>View Solutions
+                    </a>
+                    <a href="{{ url_for('main.services') }}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-handshake me-2"></i>Our Services
+                    </a>
+                    <button class="btn btn-outline-light btn-lg" data-bs-toggle="modal" data-bs-target="#contactModal">
+                        <i class="fas fa-envelope me-2"></i>Contact Us
+                    </button>
+                </div>
             </div>
         </div>
     </div>
 </section>
+{% endblock %}
+
+{% block scripts %}
+<!-- Contact Modal -->
+<div class="modal fade" id="contactModal" tabindex="-1" aria-labelledby="contactModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="contactModalLabel">
+                    <i class="fas fa-envelope me-2"></i>Contact Us
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="contactForm">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="firstName" class="form-label">First Name *</label>
+                            <input type="text" class="form-control" id="firstName" name="firstName" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="lastName" class="form-label">Last Name *</label>
+                            <input type="text" class="form-control" id="lastName" name="lastName" required>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label">Email Address *</label>
+                            <input type="email" class="form-control" id="email" name="email" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="phone" class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control" id="phone" name="phone">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="company" class="form-label">Company Name</label>
+                        <input type="text" class="form-control" id="company" name="company">
+                    </div>
+                    <div class="mb-3">
+                        <label for="interest" class="form-label">Area of Interest</label>
+                        <select class="form-select" id="interest" name="interest">
+                            <option value="">Select Area of Interest</option>
+                            <option value="jobs">Job Portal</option>
+                            <option value="solutions">Business Solutions</option>
+                            <option value="services">Professional Services</option>
+                            <option value="all">All Services</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="message" class="form-label">Message *</label>
+                        <textarea class="form-control" id="message" name="message" rows="4" placeholder="Tell us about your requirements..." required></textarea>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="newsletter" name="newsletter">
+                        <label class="form-check-label" for="newsletter">
+                            Subscribe to our newsletter for updates and insights
+                        </label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="submitContactForm()">
+                    <i class="fas fa-paper-plane me-2"></i>Send Message
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function submitContactForm() {
+    const form = document.getElementById('contactForm');
+    const formData = new FormData(form);
+    
+    // Basic validation
+    const requiredFields = ['firstName', 'lastName', 'email', 'message'];
+    let isValid = true;
+    
+    requiredFields.forEach(field => {
+        const input = document.getElementById(field);
+        if (!input.value.trim()) {
+            input.classList.add('is-invalid');
+            isValid = false;
+        } else {
+            input.classList.remove('is-invalid');
+        }
+    });
+    
+    if (!isValid) {
+        alert('Please fill in all required fields.');
+        return;
+    }
+    
+    // Here you would typically send the data to your backend
+    // For now, we'll just show a success message
+    alert('Thank you for your interest! We will contact you soon.');
+    
+    // Close modal
+    const modal = bootstrap.Modal.getInstance(document.getElementById('contactModal'));
+    modal.hide();
+    
+    // Reset form
+    form.reset();
+}
+
+// Add some custom styling
+document.addEventListener('DOMContentLoaded', function() {
+    // Add smooth scrolling
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            document.querySelector(this.getAttribute('href')).scrollIntoView({
+                behavior: 'smooth'
+            });
+        });
+    });
+});
+</script>
+
+<style>
+.feature-highlight-card {
+    background: #fff;
+    border: 1px solid #e9ecef;
+    border-radius: 10px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.feature-highlight-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+.feature-icon-large {
+    font-size: 3rem;
+}
+
+.service-icon {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+}
+
+/* New styles for redesigned sections */
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.solution-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.solution-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+.solution-icon {
+    transition: transform 0.3s ease;
+}
+
+.solution-card:hover .solution-icon {
+    transform: scale(1.1);
+}
+
+.stat-item {
+    transition: transform 0.3s ease;
+}
+
+.stat-item:hover {
+    transform: translateY(-5px);
+}
+
+.text-primary {
+    color: #667eea !important;
+}
+
+.text-success {
+    color: #28a745 !important;
+}
+
+.text-info {
+    color: #17a2b8 !important;
+}
+
+.text-warning {
+    color: #ffc107 !important;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+    transform: translateY(-2px);
+}
+
+.form-control:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+}
+
+.form-select:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+}
+</style>
 {% endblock %}

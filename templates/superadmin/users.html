@@ -1,0 +1,34 @@
+{% extends "superadmin/base_superadmin.html" %}
+
+{% block title %}Users Management - MOAQA{% endblock %}
+
+{% block page_title %}Users Management{% endblock %}
+
+{% block superadmin_content %}
+<!-- Users Header -->
+<div class="superadmin-content-header">
+    <div>
+        <h1 class="superadmin-content-title">
+            <i class="fas fa-users me-3" aria-hidden="true"></i>Users Management
+        </h1>
+        <p class="superadmin-content-subtitle">Manage all users including job seekers, enterprise users, and sub-admins.</p>
+    </div>
+</div>
+
+<!-- Users Content -->
+<div class="superadmin-card">
+    <div class="superadmin-card-header">
+        <h5 class="superadmin-card-title">
+            <i class="fas fa-list me-2" aria-hidden="true"></i>All Users
+        </h5>
+    </div>
+    <div class="superadmin-card-body">
+        <div class="text-center text-muted py-5">
+            <i class="fas fa-users fa-3x mb-3"></i>
+            <h5>Users Management</h5>
+            <p class="mb-3">This module will display all registered users with administrative controls.</p>
+            <p class="text-muted">Features will include: User verification, account management, role assignment, activity monitoring, and security controls.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

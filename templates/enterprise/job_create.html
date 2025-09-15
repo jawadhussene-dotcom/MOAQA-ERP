@@ -1,17 +1,27 @@
-{% extends "base.html" %}
+{% extends "enterprise/base_enterprise.html" %}
 
 {% block title %}Post a Job - MOAQA{% endblock %}
 
-{% block content %}
-<div class="container my-5">
-    <div class="row justify-content-center">
-        <div class="col-lg-8">
-            <div class="card">
-                <div class="card-header card-header-gradient text-center">
-                    <h3><i class="fas fa-plus me-2"></i>Post a New Job</h3>
-                    <p class="mb-0 opacity-75">Find the perfect candidate for your organization</p>
-                </div>
-                <div class="card-body">
+{% block header_actions %}
+<a href="{{ url_for('main.enterprise_panel') }}" class="btn btn-outline-secondary">
+    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+</a>
+{% endblock %}
+
+{% block enterprise_content %}
+<!-- Job Creation Header -->
+<div class="enterprise-content-header">
+    <div>
+        <h1 class="enterprise-content-title">
+            <i class="fas fa-plus me-2" aria-hidden="true"></i>Post a New Job
+        </h1>
+        <p class="enterprise-content-subtitle">Find the perfect candidate for your organization</p>
+    </div>
+</div>
+
+<!-- Job Creation Form -->
+<div class="enterprise-card">
+    <div class="enterprise-card-body">
                     <form method="POST" class="needs-validation" novalidate>
                         <!-- Basic Job Information -->
                         <h5 class="mb-3"><i class="fas fa-briefcase me-2"></i>Job Information</h5>
@@ -132,7 +142,7 @@
                         </div>
                         
                         <div class="d-grid gap-2 d-md-flex justify-content-md-end">
-                            <a href="{{ url_for('main.enterprise_dashboard') }}" class="btn btn-outline-secondary">
+                            <a href="{{ url_for('main.enterprise_panel') }}" class="btn btn-outline-secondary">
                                 <i class="fas fa-times me-2"></i>Cancel
                             </a>
                             <button type="submit" class="btn btn-primary">
@@ -140,18 +150,20 @@
                             </button>
                         </div>
                     </form>
-                </div>
-                <div class="card-footer text-muted">
-                    <small>
-                        <i class="fas fa-info-circle me-1"></i>
-                        Your job posting will be reviewed by our team and published within 24 hours
-                    </small>
-                </div>
-            </div>
-        </div>
+                    
+                    <!-- Form Footer -->
+                    <div class="mt-4 p-3 bg-light rounded">
+                        <small class="text-muted">
+                            <i class="fas fa-info-circle me-1"></i>
+                            Your job posting will be reviewed by our team and published within 24 hours
+                        </small>
+                    </div>
     </div>
 </div>
+{% endblock %}
 
+{% block scripts %}
+{{ super() }}
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     // Handle application type toggle

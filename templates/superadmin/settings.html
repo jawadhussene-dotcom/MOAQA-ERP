@@ -1,0 +1,34 @@
+{% extends "superadmin/base_superadmin.html" %}
+
+{% block title %}System Settings - MOAQA{% endblock %}
+
+{% block page_title %}System Settings{% endblock %}
+
+{% block superadmin_content %}
+<!-- Settings Header -->
+<div class="superadmin-content-header">
+    <div>
+        <h1 class="superadmin-content-title">
+            <i class="fas fa-cog me-3" aria-hidden="true"></i>System Settings
+        </h1>
+        <p class="superadmin-content-subtitle">Configure platform settings, security, and system parameters.</p>
+    </div>
+</div>
+
+<!-- Settings Content -->
+<div class="superadmin-card">
+    <div class="superadmin-card-header">
+        <h5 class="superadmin-card-title">
+            <i class="fas fa-list me-2" aria-hidden="true"></i>System Configuration
+        </h5>
+    </div>
+    <div class="superadmin-card-body">
+        <div class="text-center text-muted py-5">
+            <i class="fas fa-cog fa-3x mb-3"></i>
+            <h5>System Settings</h5>
+            <p class="mb-3">This module will manage all system settings and configurations.</p>
+            <p class="text-muted">Features will include: Platform configuration, security settings, email templates, notification preferences, backup management, and system logs.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

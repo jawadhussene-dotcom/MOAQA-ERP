@@ -1,0 +1,21 @@
+http://127.0.0.1:5000/superadmin/login
+Admin login in with admin@moaqa.com / admin123
+
+Job Seeker: jwd.zakir
+jwd.zakir@moaqa.com
+Asas@252525
+
+syed.salman@gmail.com
+Asas@3337750788
+
+
+m.ahmad@moaqa.com
+Asas@252525
+
+
+Enterprise: m.ali
+m.ali@gmail.com
+Asas@252525
+
+jwd.zakir@moaqa.com
+Asas@3337750788

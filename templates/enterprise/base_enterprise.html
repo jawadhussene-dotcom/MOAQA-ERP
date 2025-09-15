@@ -1,0 +1,382 @@
+{% extends "base.html" %}
+
+{% block head %}
+{{ super() }}
+<style>
+    /* Enterprise Panel Layout */
+    .enterprise-layout {
+        display: grid;
+        grid-template-columns: 0 1fr;
+        gap: 0;
+        min-height: calc(100vh - 56px);
+    }
+    
+    .enterprise-sidebar {
+        background: #ffffff;
+        border-right: 1px solid #dee2e6;
+        padding: 0;
+        overflow-y: auto;
+        transition: all 0.3s ease;
+        z-index: 1000;
+    }
+    
+    .enterprise-main {
+        padding: 0;
+        overflow-x: auto;
+    }
+    
+    /* Sidebar Toggle */
+    .sidebar-toggle {
+        position: sticky;
+        top: 0;
+        z-index: 1001;
+        background: #fff;
+        padding: 0.5rem;
+        border-bottom: 1px solid #dee2e6;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    
+    /* Sidebar Navigation */
+    .enterprise-nav {
+        padding: 1rem 0;
+    }
+    
+    .enterprise-nav .nav-item {
+        margin-bottom: 0.25rem;
+    }
+    
+    .enterprise-nav .nav-link {
+        display: flex;
+        align-items: center;
+        padding: 0.75rem 1rem;
+        color: #495057;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        border-radius: 0;
+        position: relative;
+    }
+    
+    .enterprise-nav .nav-link:hover {
+        background: #f8f9fa;
+        color: #1976d2;
+        transform: translateX(2px);
+    }
+    
+    .enterprise-nav .nav-link.active {
+        background: #e3f2fd;
+        color: #1976d2;
+        font-weight: 600;
+        border-right: 3px solid #1976d2;
+    }
+    
+    .enterprise-nav .nav-link i {
+        width: 20px;
+        margin-right: 0.75rem;
+        text-align: center;
+    }
+    
+    .enterprise-nav .nav-text {
+        flex: 1;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    /* Collapsible Sidebar */
+    .enterprise-sidebar.collapsed {
+        grid-template-columns: 0;
+    }
+    
+    .enterprise-sidebar.collapsed .nav-text {
+        display: none;
+    }
+    
+    .enterprise-sidebar.collapsed .nav-link {
+        padding: 0.75rem;
+        justify-content: center;
+    }
+    
+    .enterprise-sidebar.collapsed .nav-link i {
+        margin-right: 0;
+    }
+    
+    /* Main Content */
+    .enterprise-content {
+        padding: 1.5rem;
+        background: #f8f9fa;
+        min-height: calc(100vh - 56px);
+    }
+    
+    .enterprise-content-header {
+        background: #fff;
+        padding: 1.5rem;
+        margin: -1.5rem -1.5rem 1.5rem -1.5rem;
+        border-bottom: 1px solid #dee2e6;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    
+    .enterprise-content-title {
+        margin: 0;
+        color: #212529;
+        font-weight: 600;
+    }
+    
+    .enterprise-content-subtitle {
+        margin: 0.25rem 0 0 0;
+        color: #6c757d;
+        font-size: 0.9rem;
+    }
+    
+    /* Cards */
+    .enterprise-card {
+        background: #fff;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        margin-bottom: 1.5rem;
+    }
+    
+    .enterprise-card-header {
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid #dee2e6;
+        background: #f8f9fa;
+        border-radius: 8px 8px 0 0;
+    }
+    
+    .enterprise-card-body {
+        padding: 1.5rem;
+    }
+    
+    .enterprise-card-title {
+        margin: 0;
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #212529;
+    }
+    
+    /* Responsive Design */
+    @media (min-width: 768px) {
+        .enterprise-layout {
+            grid-template-columns: 280px 1fr;
+        }
+        
+        .enterprise-sidebar {
+            position: sticky;
+            top: 56px;
+            height: calc(100vh - 56px);
+        }
+        
+        .sidebar-toggle {
+            display: none;
+        }
+    }
+    
+    @media (max-width: 767px) {
+        .enterprise-sidebar {
+            position: fixed;
+            top: 56px;
+            left: -280px;
+            width: 280px;
+            height: calc(100vh - 56px);
+            z-index: 1050;
+            transition: left 0.3s ease;
+        }
+        
+        .enterprise-sidebar.show {
+            left: 0;
+        }
+        
+        .enterprise-sidebar::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0,0,0,0.5);
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .enterprise-sidebar.show::before {
+            opacity: 1;
+        }
+        
+        .enterprise-content {
+            padding: 1rem;
+        }
+        
+        .enterprise-content-header {
+            margin: -1rem -1rem 1rem -1rem;
+            padding: 1rem;
+        }
+    }
+    
+    /* Accessibility */
+    .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+    
+    /* Focus styles */
+    .enterprise-nav .nav-link:focus {
+        outline: 2px solid #1976d2;
+        outline-offset: -2px;
+    }
+    
+    .sidebar-toggle:focus {
+        outline: 2px solid #1976d2;
+        outline-offset: 2px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Mobile Sidebar Toggle -->
+    <div class="sidebar-toggle d-md-none">
+        <button class="btn btn-outline-primary" type="button" id="sidebarToggle" aria-controls="enterpriseSidebar" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="fas fa-bars me-2" aria-hidden="true"></i> Menu
+        </button>
+        {% block header_actions %}{% endblock %}
+    </div>
+
+    <div class="enterprise-layout">
+        <!-- Sidebar -->
+        <aside class="enterprise-sidebar" id="enterpriseSidebar" role="complementary" aria-label="Enterprise navigation">
+            <nav class="enterprise-nav" role="navigation" aria-label="Enterprise modules">
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link {% if current_endpoint == 'main.enterprise_panel' %}active{% endif %}" 
+                           href="{{ url_for('main.enterprise_panel') }}"
+                           aria-current="{% if current_endpoint == 'main.enterprise_panel' %}page{% endif %}">
+                            <i class="fas fa-gauge-high" aria-hidden="true"></i>
+                            <span class="nav-text">Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if current_endpoint in ['main.create_job', 'main.enterprise_jobs', 'main.job_management', 'main.edit_job', 'main.job_preview'] %}active{% endif %}" 
+                           href="{{ url_for('main.job_management') }}">
+                            <i class="fas fa-briefcase" aria-hidden="true"></i>
+                            <span class="nav-text">Jobs</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if current_endpoint in ['main.candidate_management', 'main.shortlist_candidate', 'main.reject_candidate', 'main.schedule_interview', 'main.candidate_scorecard', 'main.candidate_notes'] %}active{% endif %}" 
+                           href="{{ url_for('main.candidate_management') }}">
+                            <i class="fas fa-users" aria-hidden="true"></i>
+                            <span class="nav-text">Candidates</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#sub-users">
+                            <i class="fas fa-user-friends" aria-hidden="true"></i>
+                            <span class="nav-text">Sub-Users</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#services">
+                            <i class="fas fa-cogs" aria-hidden="true"></i>
+                            <span class="nav-text">Services & Products</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#quotations">
+                            <i class="fas fa-file-invoice" aria-hidden="true"></i>
+                            <span class="nav-text">Quotations & Invoices</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#reports">
+                            <i class="fas fa-chart-bar" aria-hidden="true"></i>
+                            <span class="nav-text">Reports</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#settings">
+                            <i class="fas fa-cog" aria-hidden="true"></i>
+                            <span class="nav-text">Settings</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#business-tools">
+                            <i class="fas fa-tools" aria-hidden="true"></i>
+                            <span class="nav-text">Business Tools</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="enterprise-main" role="main" aria-label="Main content">
+            <div class="enterprise-content">
+                {% block enterprise_content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Sidebar toggle functionality
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    const sidebar = document.getElementById('enterpriseSidebar');
+    
+    if (sidebarToggle && sidebar) {
+        sidebarToggle.addEventListener('click', function() {
+            const isExpanded = sidebar.classList.contains('show');
+            sidebar.classList.toggle('show');
+            sidebarToggle.setAttribute('aria-expanded', !isExpanded);
+        });
+        
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', function(event) {
+            if (window.innerWidth < 768 && 
+                !sidebar.contains(event.target) && 
+                !sidebarToggle.contains(event.target) && 
+                sidebar.classList.contains('show')) {
+                sidebar.classList.remove('show');
+                sidebarToggle.setAttribute('aria-expanded', 'false');
+            }
+        });
+        
+        // Close sidebar when clicking a link on mobile
+        const navLinks = sidebar.querySelectorAll('.nav-link');
+        navLinks.forEach(function(link) {
+            link.addEventListener('click', function() {
+                if (window.innerWidth < 768) {
+                    sidebar.classList.remove('show');
+                    sidebarToggle.setAttribute('aria-expanded', 'false');
+                }
+            });
+        });
+    }
+    
+    // Handle window resize
+    window.addEventListener('resize', function() {
+        if (window.innerWidth >= 768) {
+            sidebar.classList.remove('show');
+            if (sidebarToggle) {
+                sidebarToggle.setAttribute('aria-expanded', 'false');
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

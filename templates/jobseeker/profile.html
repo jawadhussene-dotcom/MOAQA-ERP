@@ -1,0 +1,104 @@
+{% extends "jobseeker/base_jobseeker.html" %}
+
+{% block title %}Profile - MOAQA{% endblock %}
+
+{% block header_actions %}
+<form method="post" action="{{ url_for('main.request_account_deletion') }}" onsubmit="return confirm('Are you sure you want to request account deletion?');">
+    <button class="btn btn-outline-danger btn-sm" type="submit">Request account deletion</button>
+</form>
+{% endblock %}
+
+{% block js_content %}
+<div class="container">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header"><h4 class="mb-0">Profile & Resume</h4></div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data" class="row g-3">
+                        <div class="col-12 d-flex align-items-center">
+                            <div style="width:96px;height:96px;border-radius:50%;overflow:hidden;border:1px solid var(--border-color);background:#f8f9fa;display:flex;align-items:center;justify-content:center;margin-right:16px;">
+                                {% if jobseeker.avatar_filename %}
+                                <img src="{{ url_for('main.serve_avatar', filename=jobseeker.avatar_filename) }}" alt="Profile picture" style="width:100%;height:100%;object-fit:cover;" />
+                                {% else %}
+                                <i class="fas fa-user fa-2x text-muted" aria-hidden="true"></i>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <label class="form-label mb-1">Profile Picture</label>
+                                <input class="form-control" type="file" name="avatar" accept=".png,.jpg,.jpeg,.gif,.webp" />
+                                <small class="text-muted">Max 2MB. JPG/PNG/GIF/WEBP.</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Full Name</label>
+                            <input class="form-control" name="full_name" value="{{ jobseeker.full_name }}" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phone</label>
+                            <input class="form-control" name="phone" value="{{ jobseeker.phone or '' }}" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Location</label>
+                            <input class="form-control" name="location" value="{{ jobseeker.location or '' }}" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">LinkedIn URL</label>
+                            <input class="form-control" name="linkedin_url" value="{{ jobseeker.linkedin_url or '' }}" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Portfolio URL</label>
+                            <input class="form-control" name="portfolio_url" value="{{ jobseeker.portfolio_url or '' }}" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Skills (comma-separated)</label>
+                            <textarea class="form-control" rows="2" name="skills">{{ jobseeker.skills or '' }}</textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Experience</label>
+                            <textarea class="form-control" rows="4" name="experience">{{ jobseeker.experience or '' }}</textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Education</label>
+                            <textarea class="form-control" rows="4" name="education">{{ jobseeker.education or '' }}</textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Upload CV</label>
+                            <input class="form-control" type="file" name="cv_file" accept=".pdf,.doc,.docx,.txt" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Certificates</label>
+                            <input class="form-control" type="file" name="cert_files" accept=".pdf,.doc,.docx,.txt" multiple />
+                        </div>
+                        <div class="col-12 d-flex justify-content-end">
+                            <button class="btn btn-primary" type="submit">Save</button>
+                            <a class="btn btn-outline-secondary ms-2" href="{{ url_for('main.resume_builder') }}">Open Resume Builder</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card h-100">
+                <div class="card-header"><h5 class="mb-0">Uploaded Documents</h5></div>
+                <div class="card-body">
+                    {% if documents %}
+                    <ul class="list-group list-group-flush">
+                        {% for d in documents %}
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>
+                                <i class="fas fa-file me-2" aria-hidden="true"></i>{{ d.original_filename }}
+                                <br><small class="text-muted">{{ d.doc_type|upper }} • {{ d.uploaded_at.strftime('%b %d, %Y') }}</small>
+                            </span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <div class="text-muted">No documents uploaded yet.</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

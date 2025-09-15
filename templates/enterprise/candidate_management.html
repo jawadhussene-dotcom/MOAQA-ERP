@@ -1,0 +1,455 @@
+{% extends "enterprise/base_enterprise.html" %}
+
+{% block title %}Candidate Management - MOAQA{% endblock %}
+
+{% block header_actions %}
+<div class="d-flex gap-2">
+    <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#bulkActionsModal">
+        <i class="fas fa-tasks me-2"></i>Bulk Actions
+    </button>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exportModal">
+        <i class="fas fa-download me-2"></i>Export
+    </button>
+</div>
+{% endblock %}
+
+{% block enterprise_content %}
+<!-- Candidate Management Header -->
+<div class="enterprise-content-header">
+    <div>
+        <h1 class="enterprise-content-title">
+            <i class="fas fa-users me-2" aria-hidden="true"></i>Candidate Management
+        </h1>
+        <p class="enterprise-content-subtitle">Manage your candidate pipeline, schedule interviews, and track progress.</p>
+    </div>
+</div>
+
+<!-- Candidate Statistics -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-3 col-md-6">
+        <div class="enterprise-card">
+            <div class="enterprise-card-body text-center">
+                <div class="d-flex align-items-center justify-content-center mb-3">
+                    <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
+                        <i class="fas fa-users fa-2x text-primary" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <h3 class="mb-0 text-primary">{{ stats.total_candidates }}</h3>
+                        <small class="text-muted">Total Candidates</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6">
+        <div class="enterprise-card">
+            <div class="enterprise-card-body text-center">
+                <div class="d-flex align-items-center justify-content-center mb-3">
+                    <div class="bg-info bg-opacity-10 rounded-circle p-3 me-3">
+                        <i class="fas fa-eye fa-2x text-info" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <h3 class="mb-0 text-info">{{ stats.new_applications }}</h3>
+                        <small class="text-muted">New Applications</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6">
+        <div class="enterprise-card">
+            <div class="enterprise-card-body text-center">
+                <div class="d-flex align-items-center justify-content-center mb-3">
+                    <div class="bg-warning bg-opacity-10 rounded-circle p-3 me-3">
+                        <i class="fas fa-star fa-2x text-warning" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <h3 class="mb-0 text-warning">{{ stats.shortlisted }}</h3>
+                        <small class="text-muted">Shortlisted</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6">
+        <div class="enterprise-card">
+            <div class="enterprise-card-body text-center">
+                <div class="d-flex align-items-center justify-content-center mb-3">
+                    <div class="bg-success bg-opacity-10 rounded-circle p-3 me-3">
+                        <i class="fas fa-check-circle fa-2x text-success" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <h3 class="mb-0 text-success">{{ stats.hired }}</h3>
+                        <small class="text-muted">Hired</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Search and Filter Bar -->
+<div class="enterprise-card mb-4">
+    <div class="enterprise-card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-4">
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="fas fa-search" aria-hidden="true"></i>
+                    </span>
+                    <input type="text" class="form-control" name="search" placeholder="Search candidates..." value="{{ current_search }}">
+                </div>
+            </div>
+            <div class="col-md-2">
+                <select class="form-select" name="status">
+                    <option value="">All Status</option>
+                    <option value="new" {% if current_status == 'new' %}selected{% endif %}>New</option>
+                    <option value="shortlisted" {% if current_status == 'shortlisted' %}selected{% endif %}>Shortlisted</option>
+                    <option value="interview" {% if current_status == 'interview' %}selected{% endif %}>Interview</option>
+                    <option value="hired" {% if current_status == 'hired' %}selected{% endif %}>Hired</option>
+                    <option value="rejected" {% if current_status == 'rejected' %}selected{% endif %}>Rejected</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select class="form-select" name="job_id">
+                    <option value="">All Jobs</option>
+                    {% for job in jobs %}
+                    <option value="{{ job.id }}" {% if current_job_id == job.id|string %}selected{% endif %}>{{ job.title }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select class="form-select" name="sort_by">
+                    <option value="applied_at" {% if current_sort == 'applied_at' %}selected{% endif %}>Applied Date</option>
+                    <option value="name" {% if current_sort == 'name' %}selected{% endif %}>Name</option>
+                    <option value="rating" {% if current_sort == 'rating' %}selected{% endif %}>Rating</option>
+                </select>
+            </div>
+            <div class="col-md-1">
+                <select class="form-select" name="sort_order">
+                    <option value="desc" {% if current_order == 'desc' %}selected{% endif %}>↓</option>
+                    <option value="asc" {% if current_order == 'asc' %}selected{% endif %}>↑</option>
+                </select>
+            </div>
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Candidates Table -->
+<div class="enterprise-card">
+    <div class="enterprise-card-header">
+        <h5 class="enterprise-card-title mb-0">
+            <i class="fas fa-list me-2" aria-hidden="true"></i>Candidates
+        </h5>
+    </div>
+    <div class="enterprise-card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0" id="candidatesTable">
+                <thead class="table-light">
+                    <tr>
+                        <th>
+                            <input type="checkbox" id="selectAll" class="form-check-input">
+                        </th>
+                        <th>Candidate</th>
+                        <th>Job Applied</th>
+                        <th>Status</th>
+                        <th>Rating</th>
+                        <th>Applied</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for application in applications.items %}
+                    <tr data-application-id="{{ application.id }}">
+                        <td>
+                            <input type="checkbox" class="form-check-input candidate-checkbox" value="{{ application.id }}">
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="avatar-sm me-3">
+                                    {% if application.jobseeker.avatar_filename %}
+                                    <img src="{{ url_for('main.serve_avatar', filename=application.jobseeker.avatar_filename) }}" 
+                                         alt="Profile" class="rounded-circle" style="width: 40px; height: 40px; object-fit: cover;">
+                                    {% else %}
+                                    <div class="bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center" 
+                                         style="width: 40px; height: 40px;">
+                                        <i class="fas fa-user text-primary"></i>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <strong>{{ application.jobseeker.full_name }}</strong>
+                                    <br><small class="text-muted">{{ application.jobseeker.email }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div>
+                                <strong>{{ application.job.title }}</strong>
+                                <br><small class="text-muted">{{ application.job.location or 'Remote' }}</small>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge bg-{% if application.status == 'new' %}primary{% elif application.status == 'shortlisted' %}warning{% elif application.status == 'interview' %}info{% elif application.status == 'hired' %}success{% else %}danger{% endif %}">
+                                {{ application.status.title() }}
+                            </span>
+                        </td>
+                        <td>
+                            {% set scorecard = application.scorecards.first() %}
+                            {% if scorecard %}
+                                <div class="d-flex align-items-center">
+                                    <span class="badge bg-{{ scorecard.get_rating_color(scorecard.get_average_rating()) }} me-2">
+                                        {{ "%.1f"|format(scorecard.get_average_rating()) }}/5
+                                    </span>
+                                    {% if scorecard.recommendation %}
+                                    <small class="text-muted">{{ scorecard.recommendation.replace('_', ' ')|title }}</small>
+                                    {% endif %}
+                                </div>
+                            {% else %}
+                                <span class="text-muted">Not rated</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <small class="text-muted">{{ application.applied_at.strftime('%b %d, %Y') }}</small>
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm" role="group" aria-label="Candidate actions">
+                                <button class="btn btn-outline-primary" 
+                                        data-bs-toggle="modal" 
+                                        data-bs-target="#viewProfileModal"
+                                        data-candidate="{{ application.jobseeker.id }}"
+                                        data-bs-toggle="tooltip" title="View Profile">
+                                    <i class="fas fa-eye" aria-hidden="true"></i>
+                                </button>
+                                
+                                {% if application.status == 'new' %}
+                                <button class="btn btn-outline-success" 
+                                        onclick="shortlistCandidate({{ application.id }})"
+                                        data-bs-toggle="tooltip" title="Shortlist">
+                                    <i class="fas fa-star" aria-hidden="true"></i>
+                                </button>
+                                {% endif %}
+                                
+                                {% if application.status in ['new', 'shortlisted'] %}
+                                <a href="{{ url_for('main.schedule_candidate_interview', application_id=application.id) }}" 
+                                   class="btn btn-outline-info" 
+                                   data-bs-toggle="tooltip" title="Schedule Interview">
+                                    <i class="fas fa-calendar-plus" aria-hidden="true"></i>
+                                </a>
+                                {% endif %}
+                                
+                                <a href="{{ url_for('main.candidate_scorecard', application_id=application.id) }}" 
+                                   class="btn btn-outline-warning" 
+                                   data-bs-toggle="tooltip" title="Scorecard">
+                                    <i class="fas fa-clipboard-check" aria-hidden="true"></i>
+                                </a>
+                                
+                                <a href="{{ url_for('main.candidate_notes', application_id=application.id) }}" 
+                                   class="btn btn-outline-secondary" 
+                                   data-bs-toggle="tooltip" title="Notes">
+                                    <i class="fas fa-sticky-note" aria-hidden="true"></i>
+                                </a>
+                                
+                                <a href="{{ url_for('main.download_resume', jobseeker_id=application.jobseeker.id) }}" 
+                                   class="btn btn-outline-dark" 
+                                   data-bs-toggle="tooltip" title="Download Resume">
+                                    <i class="fas fa-download" aria-hidden="true"></i>
+                                </a>
+                                
+                                {% if application.status not in ['hired', 'rejected'] %}
+                                <button class="btn btn-outline-danger" 
+                                        onclick="rejectCandidate({{ application.id }})"
+                                        data-bs-toggle="tooltip" title="Reject">
+                                    <i class="fas fa-times" aria-hidden="true"></i>
+                                </button>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-5">
+                            <i class="fas fa-users fa-3x mb-3"></i>
+                            <h5>No Candidates Found</h5>
+                            <p class="mb-3">No candidates match your current filters.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Pagination -->
+{% if applications.pages > 1 %}
+<nav aria-label="Candidates pagination" class="mt-4">
+    <ul class="pagination justify-content-center">
+        <li class="page-item {% if not applications.has_prev %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for('main.candidate_management', page=applications.prev_num, status=current_status, job_id=current_job_id, search=current_search, sort_by=current_sort, sort_order=current_order) }}" aria-label="Previous">
+                <span aria-hidden="true">&laquo;</span>
+            </a>
+        </li>
+        {% for page_num in applications.iter_pages() %}
+            {% if page_num %}
+                <li class="page-item {% if page_num == applications.page %}active{% endif %}">
+                    <a class="page-link" href="{{ url_for('main.candidate_management', page=page_num, status=current_status, job_id=current_job_id, search=current_search, sort_by=current_sort, sort_order=current_order) }}">{{ page_num }}</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">...</span>
+                </li>
+            {% endif %}
+        {% endfor %}
+        <li class="page-item {% if not applications.has_next %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for('main.candidate_management', page=applications.next_num, status=current_status, job_id=current_job_id, search=current_search, sort_by=current_sort, sort_order=current_order) }}" aria-label="Next">
+                <span aria-hidden="true">&raquo;</span>
+            </a>
+        </li>
+    </ul>
+</nav>
+{% endif %}
+
+<!-- Bulk Actions Modal -->
+<div class="modal fade" id="bulkActionsModal" tabindex="-1" aria-labelledby="bulkActionsModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="bulkActionsModalLabel">Bulk Actions</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Select candidates and choose an action:</p>
+                <div class="d-grid gap-2">
+                    <button class="btn btn-outline-success" onclick="bulkAction('shortlist')">
+                        <i class="fas fa-star me-2"></i>Shortlist Selected
+                    </button>
+                    <button class="btn btn-outline-info" onclick="bulkAction('interview')">
+                        <i class="fas fa-calendar-plus me-2"></i>Schedule Interviews
+                    </button>
+                    <button class="btn btn-outline-warning" onclick="bulkAction('scorecard')">
+                        <i class="fas fa-clipboard-check me-2"></i>Add Scorecards
+                    </button>
+                    <button class="btn btn-outline-danger" onclick="bulkAction('reject')">
+                        <i class="fas fa-times me-2"></i>Reject Selected
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script>
+let candidatesToAction = [];
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Select all checkbox
+    const selectAll = document.getElementById('selectAll');
+    const candidateCheckboxes = document.querySelectorAll('.candidate-checkbox');
+    
+    if (selectAll) {
+        selectAll.addEventListener('change', function() {
+            candidateCheckboxes.forEach(checkbox => {
+                checkbox.checked = this.checked;
+            });
+        });
+    }
+    
+    // Individual checkbox change
+    candidateCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            const checkedBoxes = document.querySelectorAll('.candidate-checkbox:checked');
+            selectAll.checked = checkedBoxes.length === candidateCheckboxes.length;
+        });
+    });
+    
+    // Initialize tooltips
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+});
+
+function shortlistCandidate(applicationId) {
+    fetch(`/enterprise/candidates/${applicationId}/shortlist`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert('Error: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred while shortlisting candidate');
+    });
+}
+
+function rejectCandidate(applicationId) {
+    if (confirm('Are you sure you want to reject this candidate?')) {
+        fetch(`/enterprise/candidates/${applicationId}/reject`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while rejecting candidate');
+        });
+    }
+}
+
+function bulkAction(action) {
+    const selectedCandidates = Array.from(document.querySelectorAll('.candidate-checkbox:checked')).map(cb => cb.value);
+    
+    if (selectedCandidates.length === 0) {
+        alert('Please select at least one candidate');
+        return;
+    }
+    
+    if (action === 'shortlist') {
+        selectedCandidates.forEach(applicationId => {
+            shortlistCandidate(applicationId);
+        });
+    } else if (action === 'reject') {
+        if (confirm(`Are you sure you want to reject ${selectedCandidates.length} candidate(s)?`)) {
+            selectedCandidates.forEach(applicationId => {
+                rejectCandidate(applicationId);
+            });
+        }
+    } else if (action === 'interview') {
+        // Redirect to interview scheduling for first selected candidate
+        window.location.href = `/enterprise/candidates/${selectedCandidates[0]}/schedule-interview`;
+    } else if (action === 'scorecard') {
+        // Redirect to scorecard for first selected candidate
+        window.location.href = `/enterprise/candidates/${selectedCandidates[0]}/scorecard`;
+    }
+}
+</script>
+{% endblock %}

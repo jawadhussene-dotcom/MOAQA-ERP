@@ -1,0 +1,273 @@
+{% extends "superadmin/base_superadmin.html" %}
+
+{% block title %}Auto-Approval Settings - Super-Admin Panel{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-1">
+                        <i class="fas fa-cog me-2"></i>Auto-Approval Settings
+                    </h1>
+                    <p class="text-muted mb-0">Configure automatic job approval rules</p>
+                </div>
+                <div>
+                    <a href="{{ url_for('main.superadmin_jobs') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>Back to Jobs
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-robot me-2"></i>Auto-Approval Configuration
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('main.superadmin_auto_approval_settings') }}">
+                        <!-- Global Auto-Approval Toggle -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="auto_approval_enabled" 
+                                           name="auto_approval_enabled" {{ 'checked' if settings.auto_approval_enabled }}>
+                                    <label class="form-check-label" for="auto_approval_enabled">
+                                        <strong>Enable Auto-Approval</strong>
+                                        <small class="text-muted d-block">Automatically approve jobs that meet the criteria below</small>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Auto-Approval Rules -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h6 class="text-muted mb-3">Auto-Approval Rules</h6>
+                                
+                                <!-- Verified Enterprises Only -->
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" id="verified_enterprises_only" 
+                                           name="verified_enterprises_only" {{ 'checked' if settings.verified_enterprises_only }}>
+                                    <label class="form-check-label" for="verified_enterprises_only">
+                                        Only auto-approve jobs from verified enterprises
+                                    </label>
+                                </div>
+
+                                <!-- Minimum Company Size -->
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label for="min_company_size" class="form-label">Minimum Company Size</label>
+                                        <select class="form-select" id="min_company_size" name="min_company_size">
+                                            <option value="">No minimum</option>
+                                            <option value="1-10" {{ 'selected' if settings.min_company_size == '1-10' }}>1-10 employees</option>
+                                            <option value="11-50" {{ 'selected' if settings.min_company_size == '11-50' }}>11-50 employees</option>
+                                            <option value="51-200" {{ 'selected' if settings.min_company_size == '51-200' }}>51-200 employees</option>
+                                            <option value="201-500" {{ 'selected' if settings.min_company_size == '201-500' }}>201-500 employees</option>
+                                            <option value="500+" {{ 'selected' if settings.min_company_size == '500+' }}>500+ employees</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="max_daily_approvals" class="form-label">Max Daily Auto-Approvals</label>
+                                        <input type="number" class="form-control" id="max_daily_approvals" 
+                                               name="max_daily_approvals" value="{{ settings.max_daily_approvals or 10 }}" min="1" max="100">
+                                    </div>
+                                </div>
+
+                                <!-- Job Type Restrictions -->
+                                <div class="mb-3">
+                                    <label class="form-label">Auto-Approved Job Types</label>
+                                    <div class="row">
+                                        <div class="col-md-3">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="auto_approve_fulltime" 
+                                                       name="auto_approve_job_types" value="full-time" 
+                                                       {{ 'checked' if 'full-time' in settings.auto_approve_job_types }}>
+                                                <label class="form-check-label" for="auto_approve_fulltime">Full-time</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="auto_approve_parttime" 
+                                                       name="auto_approve_job_types" value="part-time" 
+                                                       {{ 'checked' if 'part-time' in settings.auto_approve_job_types }}>
+                                                <label class="form-check-label" for="auto_approve_parttime">Part-time</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="auto_approve_contract" 
+                                                       name="auto_approve_job_types" value="contract" 
+                                                       {{ 'checked' if 'contract' in settings.auto_approve_job_types }}>
+                                                <label class="form-check-label" for="auto_approve_contract">Contract</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="auto_approve_remote" 
+                                                       name="auto_approve_job_types" value="remote" 
+                                                       {{ 'checked' if 'remote' in settings.auto_approve_job_types }}>
+                                                <label class="form-check-label" for="auto_approve_remote">Remote</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Content Quality Checks -->
+                                <div class="mb-3">
+                                    <label class="form-label">Content Quality Requirements</label>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="require_salary_range" 
+                                                       name="content_requirements" value="salary_range" 
+                                                       {{ 'checked' if 'salary_range' in settings.content_requirements }}>
+                                                <label class="form-check-label" for="require_salary_range">Require salary range</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="require_skills" 
+                                                       name="content_requirements" value="skills" 
+                                                       {{ 'checked' if 'skills' in settings.content_requirements }}>
+                                                <label class="form-check-label" for="require_skills">Require skills list</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="require_benefits" 
+                                                       name="content_requirements" value="benefits" 
+                                                       {{ 'checked' if 'benefits' in settings.content_requirements }}>
+                                                <label class="form-check-label" for="require_benefits">Require benefits</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="require_experience_level" 
+                                                       name="content_requirements" value="experience_level" 
+                                                       {{ 'checked' if 'experience_level' in settings.content_requirements }}>
+                                                <label class="form-check-label" for="require_experience_level">Require experience level</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Blacklisted Keywords -->
+                                <div class="mb-3">
+                                    <label for="blacklisted_keywords" class="form-label">Blacklisted Keywords</label>
+                                    <textarea class="form-control" id="blacklisted_keywords" name="blacklisted_keywords" 
+                                              rows="3" placeholder="Enter keywords separated by commas (e.g., unpaid, commission only, pyramid scheme)">{{ settings.blacklisted_keywords or '' }}</textarea>
+                                    <div class="form-text">Jobs containing these keywords will not be auto-approved</div>
+                                </div>
+
+                                <!-- Whitelisted Industries -->
+                                <div class="mb-3">
+                                    <label for="whitelisted_industries" class="form-label">Whitelisted Industries</label>
+                                    <textarea class="form-control" id="whitelisted_industries" name="whitelisted_industries" 
+                                              rows="3" placeholder="Enter industries separated by commas (e.g., Technology, Healthcare, Finance)">{{ settings.whitelisted_industries or '' }}</textarea>
+                                    <div class="form-text">Only jobs from these industries will be auto-approved (leave empty to allow all)</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Notification Settings -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h6 class="text-muted mb-3">Notification Settings</h6>
+                                
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" id="notify_on_auto_approval" 
+                                           name="notify_on_auto_approval" {{ 'checked' if settings.notify_on_auto_approval }}>
+                                    <label class="form-check-label" for="notify_on_auto_approval">
+                                        Notify super-admin when jobs are auto-approved
+                                    </label>
+                                </div>
+
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" id="notify_enterprise" 
+                                           name="notify_enterprise" {{ 'checked' if settings.notify_enterprise }}>
+                                    <label class="form-check-label" for="notify_enterprise">
+                                        Notify enterprise when their job is auto-approved
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Save Button -->
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-1"></i>Save Settings
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Panel -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>Auto-Approval Statistics
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <h4 class="text-primary mb-1">{{ stats.auto_approved_today or 0 }}</h4>
+                            <small class="text-muted">Auto-Approved Today</small>
+                        </div>
+                        <div class="col-6">
+                            <h4 class="text-success mb-1">{{ stats.auto_approved_this_month or 0 }}</h4>
+                            <small class="text-muted">This Month</small>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <h4 class="text-warning mb-1">{{ stats.pending_review or 0 }}</h4>
+                            <small class="text-muted">Pending Review</small>
+                        </div>
+                        <div class="col-6">
+                            <h4 class="text-info mb-1">{{ stats.total_auto_approved or 0 }}</h4>
+                            <small class="text-muted">Total Auto-Approved</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Auto-Approvals -->
+            <div class="card shadow-sm mt-3">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="fas fa-history me-2"></i>Recent Auto-Approvals
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if recent_auto_approvals %}
+                        {% for job in recent_auto_approvals %}
+                            <div class="d-flex align-items-center mb-2">
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-0">{{ job.title }}</h6>
+                                    <small class="text-muted">{{ job.enterprise.company_name }}</small>
+                                </div>
+                                <small class="text-muted">{{ job.approved_at.strftime('%m/%d') if job.approved_at else 'N/A' }}</small>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted mb-0">No recent auto-approvals</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

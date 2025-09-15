@@ -1,0 +1,245 @@
+{% extends "enterprise/base_enterprise.html" %}
+
+{% block title %}Jobs Management - MOAQA{% endblock %}
+
+{% block header_actions %}
+    <a href="{{ url_for('main.create_job') }}" class="btn btn-primary">
+        <i class="fas fa-plus me-2"></i>Post New Job
+    </a>
+{% endblock %}
+
+{% block enterprise_content %}
+<!-- Jobs Header -->
+<div class="enterprise-content-header">
+    <div>
+        <h1 class="enterprise-content-title">
+            <i class="fas fa-briefcase me-2" aria-hidden="true"></i>Jobs Management
+        </h1>
+        <p class="enterprise-content-subtitle">Manage your job postings and track their performance.</p>
+    </div>
+</div>
+
+<!-- Job Statistics -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-3 col-md-6">
+        <div class="enterprise-card">
+            <div class="enterprise-card-body text-center">
+                <div class="d-flex align-items-center justify-content-center mb-3">
+                    <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
+                        <i class="fas fa-briefcase fa-2x text-primary" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <h3 class="mb-0 text-primary">{{ stats.total_jobs or 0 }}</h3>
+                        <small class="text-muted">Total Jobs</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6">
+        <div class="enterprise-card">
+            <div class="enterprise-card-body text-center">
+                <div class="d-flex align-items-center justify-content-center mb-3">
+                    <div class="bg-success bg-opacity-10 rounded-circle p-3 me-3">
+                        <i class="fas fa-check-circle fa-2x text-success" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <h3 class="mb-0 text-success">{{ stats.active_jobs or 0 }}</h3>
+                        <small class="text-muted">Active Jobs</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6">
+        <div class="enterprise-card">
+            <div class="enterprise-card-body text-center">
+                <div class="d-flex align-items-center justify-content-center mb-3">
+                    <div class="bg-warning bg-opacity-10 rounded-circle p-3 me-3">
+                        <i class="fas fa-clock fa-2x text-warning" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <h3 class="mb-0 text-warning">{{ stats.pending_jobs or 0 }}</h3>
+                        <small class="text-muted">Pending Approval</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6">
+        <div class="enterprise-card">
+            <div class="enterprise-card-body text-center">
+                <div class="d-flex align-items-center justify-content-center mb-3">
+                    <div class="bg-info bg-opacity-10 rounded-circle p-3 me-3">
+                        <i class="fas fa-users fa-2x text-info" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <h3 class="mb-0 text-info">{{ stats.total_applications or 0 }}</h3>
+                        <small class="text-muted">Total Applications</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Jobs Table -->
+<div class="enterprise-card">
+    <div class="enterprise-card-header d-flex justify-content-between align-items-center">
+        <h5 class="enterprise-card-title mb-0">
+            <i class="fas fa-list me-2" aria-hidden="true"></i>All Jobs
+        </h5>
+        <div class="d-flex gap-2">
+            <select class="form-select form-select-sm" style="width: auto;" id="statusFilter">
+                <option value="">All Status</option>
+                <option value="approved">Approved</option>
+                <option value="pending">Pending</option>
+                <option value="rejected">Rejected</option>
+            </select>
+            <button class="btn btn-sm btn-outline-primary" id="filterBtn">
+                <i class="fas fa-filter me-1"></i>Filter
+            </button>
+        </div>
+    </div>
+    <div class="enterprise-card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0" id="jobsTable">
+                <thead class="table-light">
+                    <tr>
+                        <th>Job Title</th>
+                        <th>Location</th>
+                        <th>Type</th>
+                        <th>Applications</th>
+                        <th>Status</th>
+                        <th>Posted Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for job in jobs %}
+                    <tr data-status="{{ job.status }}">
+                        <td>
+                            <div>
+                                <strong>{{ job.title }}</strong>
+                                <br><small class="text-muted">{{ job.description[:100] }}{% if job.description|length > 100 %}...{% endif %}</small>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge bg-light text-dark">{{ job.location or 'Remote' }}</span>
+                        </td>
+                        <td>
+                            <span class="badge bg-secondary">{{ job.job_type|replace('-', ' ')|title }}</span>
+                        </td>
+                        <td>
+                            <span class="badge bg-primary">{{ job.applications.count() }}</span>
+                        </td>
+                        <td>
+                            <span class="badge bg-{% if job.status == 'approved' %}success{% elif job.status == 'pending' %}warning{% else %}danger{% endif %}">
+                                {{ job.status.title() }}
+                            </span>
+                        </td>
+                        <td>
+                            <small class="text-muted">{{ job.created_at.strftime('%b %d, %Y') }}</small>
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm" role="group" aria-label="Job actions">
+                                <a href="{{ url_for('main.job_applications', job_id=job.id) }}" 
+                                   class="btn btn-outline-primary" 
+                                   data-bs-toggle="tooltip" title="View Applications">
+                                    <i class="fas fa-users" aria-hidden="true"></i>
+                                </a>
+                                <a href="{{ url_for('main.job_detail', job_id=job.id) }}" 
+                                   class="btn btn-outline-info" 
+                                   data-bs-toggle="tooltip" title="View Job">
+                                    <i class="fas fa-eye" aria-hidden="true"></i>
+                                </a>
+                                <button class="btn btn-outline-warning" 
+                                        data-bs-toggle="tooltip" title="Edit Job">
+                                    <i class="fas fa-edit" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-5">
+                            <i class="fas fa-briefcase fa-3x mb-3"></i>
+                            <h5>No Jobs Posted Yet</h5>
+                            <p class="mb-3">Start by posting your first job to attract candidates.</p>
+                            <a href="{{ url_for('main.create_job') }}" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>Post Your First Job
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Pagination -->
+{% if jobs.pages > 1 %}
+<nav aria-label="Jobs pagination" class="mt-4">
+    <ul class="pagination justify-content-center">
+        <li class="page-item {% if not jobs.has_prev %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for('main.enterprise_jobs', page=jobs.prev_num) }}" aria-label="Previous">
+                <span aria-hidden="true">&laquo;</span>
+            </a>
+        </li>
+        {% for page_num in jobs.iter_pages() %}
+            {% if page_num %}
+                <li class="page-item {% if page_num == jobs.page %}active{% endif %}">
+                    <a class="page-link" href="{{ url_for('main.enterprise_jobs', page=page_num) }}">{{ page_num }}</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">...</span>
+                </li>
+            {% endif %}
+        {% endfor %}
+        <li class="page-item {% if not jobs.has_next %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for('main.enterprise_jobs', page=jobs.next_num) }}" aria-label="Next">
+                <span aria-hidden="true">&raquo;</span>
+            </a>
+        </li>
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Job filtering
+    const filterBtn = document.getElementById('filterBtn');
+    const statusFilter = document.getElementById('statusFilter');
+    const jobsTable = document.getElementById('jobsTable');
+    
+    if (filterBtn && statusFilter && jobsTable) {
+        filterBtn.addEventListener('click', function() {
+            const selectedStatus = statusFilter.value;
+            const rows = jobsTable.querySelectorAll('tbody tr[data-status]');
+            
+            rows.forEach(function(row) {
+                if (!selectedStatus || row.getAttribute('data-status') === selectedStatus) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+    }
+    
+    // Initialize tooltips
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+});
+</script>
+{% endblock %}

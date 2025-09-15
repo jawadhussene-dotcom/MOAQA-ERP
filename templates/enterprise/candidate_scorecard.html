@@ -1,0 +1,394 @@
+{% extends "enterprise/base_enterprise.html" %}
+
+{% block title %}Candidate Scorecard - MOAQA{% endblock %}
+
+{% block header_actions %}
+<div class="d-flex gap-2">
+    <a href="{{ url_for('main.candidate_management') }}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-2"></i>Back to Candidates
+    </a>
+    <a href="{{ url_for('main.candidate_notes', application_id=application.id) }}" class="btn btn-outline-info">
+        <i class="fas fa-sticky-note me-2"></i>View Notes
+    </a>
+</div>
+{% endblock %}
+
+{% block enterprise_content %}
+<!-- Scorecard Header -->
+<div class="enterprise-content-header">
+    <div>
+        <h1 class="enterprise-content-title">
+            <i class="fas fa-clipboard-check me-2" aria-hidden="true"></i>Candidate Scorecard
+        </h1>
+        <p class="enterprise-content-subtitle">Evaluate {{ application.jobseeker.full_name }} for {{ application.job.title }}</p>
+    </div>
+</div>
+
+<!-- Candidate Information -->
+<div class="enterprise-card mb-4">
+    <div class="enterprise-card-header">
+        <h5 class="enterprise-card-title mb-0">
+            <i class="fas fa-user me-2" aria-hidden="true"></i>Candidate Overview
+        </h5>
+    </div>
+    <div class="enterprise-card-body">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="d-flex align-items-center">
+                    <div class="avatar-lg me-3">
+                        {% if application.jobseeker.avatar_filename %}
+                        <img src="{{ url_for('main.serve_avatar', filename=application.jobseeker.avatar_filename) }}" 
+                             alt="Profile" class="rounded-circle" style="width: 60px; height: 60px; object-fit: cover;">
+                        {% else %}
+                        <div class="bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center" 
+                             style="width: 60px; height: 60px;">
+                            <i class="fas fa-user text-primary fa-2x"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <h5 class="mb-1">{{ application.jobseeker.full_name }}</h5>
+                        <p class="text-muted mb-1">{{ application.jobseeker.email }}</p>
+                        <p class="text-muted mb-0">{{ application.job.title }} • {{ application.job.location or 'Remote' }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <div class="mb-2">
+                    <span class="badge bg-{% if application.status == 'new' %}primary{% elif application.status == 'shortlisted' %}warning{% elif application.status == 'interview' %}info{% elif application.status == 'hired' %}success{% else %}danger{% endif %} fs-6">
+                        {{ application.status.title() }}
+                    </span>
+                </div>
+                {% if scorecard %}
+                <div class="h4 text-primary mb-0">
+                    <span class="badge bg-{{ scorecard.get_rating_color(scorecard.get_average_rating()) }} fs-6">
+                        {{ "%.1f"|format(scorecard.get_average_rating()) }}/5
+                    </span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scorecard Form -->
+<div class="enterprise-card">
+    <div class="enterprise-card-header">
+        <h5 class="enterprise-card-title mb-0">
+            <i class="fas fa-star me-2" aria-hidden="true"></i>Evaluation Form
+        </h5>
+    </div>
+    <div class="enterprise-card-body">
+        <form method="POST" class="needs-validation" novalidate>
+            <!-- Skills Ratings -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h6 class="mb-3">Skills Assessment (Rate 1-5)</h6>
+                </div>
+            </div>
+            
+            <div class="row g-4 mb-4">
+                <div class="col-md-6">
+                    <label class="form-label">Technical Skills</label>
+                    <div class="rating-input">
+                        {% for i in range(1, 6) %}
+                        <input type="radio" name="technical_skills" value="{{ i }}" id="tech_{{ i }}" 
+                               {% if scorecard and scorecard.technical_skills == i %}checked{% endif %}>
+                        <label for="tech_{{ i }}" class="star">★</label>
+                        {% endfor %}
+                    </div>
+                    <div class="form-text">Rate their technical competency and skills</div>
+                </div>
+                
+                <div class="col-md-6">
+                    <label class="form-label">Communication</label>
+                    <div class="rating-input">
+                        {% for i in range(1, 6) %}
+                        <input type="radio" name="communication" value="{{ i }}" id="comm_{{ i }}" 
+                               {% if scorecard and scorecard.communication == i %}checked{% endif %}>
+                        <label for="comm_{{ i }}" class="star">★</label>
+                        {% endfor %}
+                    </div>
+                    <div class="form-text">Rate their communication skills and clarity</div>
+                </div>
+                
+                <div class="col-md-6">
+                    <label class="form-label">Problem Solving</label>
+                    <div class="rating-input">
+                        {% for i in range(1, 6) %}
+                        <input type="radio" name="problem_solving" value="{{ i }}" id="prob_{{ i }}" 
+                               {% if scorecard and scorecard.problem_solving == i %}checked{% endif %}>
+                        <label for="prob_{{ i }}" class="star">★</label>
+                        {% endfor %}
+                    </div>
+                    <div class="form-text">Rate their analytical and problem-solving abilities</div>
+                </div>
+                
+                <div class="col-md-6">
+                    <label class="form-label">Cultural Fit</label>
+                    <div class="rating-input">
+                        {% for i in range(1, 6) %}
+                        <input type="radio" name="cultural_fit" value="{{ i }}" id="cult_{{ i }}" 
+                               {% if scorecard and scorecard.cultural_fit == i %}checked{% endif %}>
+                        <label for="cult_{{ i }}" class="star">★</label>
+                        {% endfor %}
+                    </div>
+                    <div class="form-text">Rate how well they fit your company culture</div>
+                </div>
+                
+                <div class="col-md-6">
+                    <label class="form-label">Experience Relevance</label>
+                    <div class="rating-input">
+                        {% for i in range(1, 6) %}
+                        <input type="radio" name="experience_relevance" value="{{ i }}" id="exp_{{ i }}" 
+                               {% if scorecard and scorecard.experience_relevance == i %}checked{% endif %}>
+                        <label for="exp_{{ i }}" class="star">★</label>
+                        {% endfor %}
+                    </div>
+                    <div class="form-text">Rate how relevant their experience is to the role</div>
+                </div>
+                
+                <div class="col-md-6">
+                    <label class="form-label">Overall Rating</label>
+                    <div class="rating-input">
+                        {% for i in range(1, 6) %}
+                        <input type="radio" name="overall_rating" value="{{ i }}" id="overall_{{ i }}" 
+                               {% if scorecard and scorecard.overall_rating == i %}checked{% endif %}>
+                        <label for="overall_{{ i }}" class="star">★</label>
+                        {% endfor %}
+                    </div>
+                    <div class="form-text">Your overall assessment of the candidate</div>
+                </div>
+            </div>
+            
+            <!-- Detailed Feedback -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h6 class="mb-3">Detailed Feedback</h6>
+                </div>
+            </div>
+            
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label for="strengths" class="form-label">Strengths</label>
+                    <textarea class="form-control" id="strengths" name="strengths" rows="3" 
+                              placeholder="What are their key strengths?">{{ scorecard.strengths if scorecard else '' }}</textarea>
+                </div>
+                
+                <div class="col-md-6">
+                    <label for="weaknesses" class="form-label">Areas for Improvement</label>
+                    <textarea class="form-control" id="weaknesses" name="weaknesses" rows="3" 
+                              placeholder="What areas need improvement?">{{ scorecard.weaknesses if scorecard else '' }}</textarea>
+                </div>
+                
+                <div class="col-12">
+                    <label for="recommendations" class="form-label">Recommendations</label>
+                    <textarea class="form-control" id="recommendations" name="recommendations" rows="3" 
+                              placeholder="Any recommendations for the candidate or hiring process?">{{ scorecard.recommendations if scorecard else '' }}</textarea>
+                </div>
+                
+                <div class="col-12">
+                    <label for="additional_notes" class="form-label">Additional Notes</label>
+                    <textarea class="form-control" id="additional_notes" name="additional_notes" rows="3" 
+                              placeholder="Any other observations or comments?">{{ scorecard.additional_notes if scorecard else '' }}</textarea>
+                </div>
+            </div>
+            
+            <!-- Hiring Decision -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h6 class="mb-3">Hiring Decision</h6>
+                </div>
+            </div>
+            
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <label for="recommendation" class="form-label">Recommendation</label>
+                    <select class="form-select" id="recommendation" name="recommendation">
+                        <option value="">Select recommendation</option>
+                        <option value="strong_hire" {% if scorecard and scorecard.recommendation == 'strong_hire' %}selected{% endif %}>Strong Hire</option>
+                        <option value="hire" {% if scorecard and scorecard.recommendation == 'hire' %}selected{% endif %}>Hire</option>
+                        <option value="maybe" {% if scorecard and scorecard.recommendation == 'maybe' %}selected{% endif %}>Maybe</option>
+                        <option value="no_hire" {% if scorecard and scorecard.recommendation == 'no_hire' %}selected{% endif %}>No Hire</option>
+                    </select>
+                </div>
+                
+                <div class="col-md-4">
+                    <label for="salary_expectation" class="form-label">Salary Expectation</label>
+                    <input type="text" class="form-control" id="salary_expectation" name="salary_expectation" 
+                           value="{{ scorecard.salary_expectation if scorecard else '' }}" 
+                           placeholder="e.g., $60,000 - $70,000">
+                </div>
+                
+                <div class="col-md-4">
+                    <label for="availability" class="form-label">Availability</label>
+                    <input type="text" class="form-control" id="availability" name="availability" 
+                           value="{{ scorecard.availability if scorecard else '' }}" 
+                           placeholder="e.g., 2 weeks notice">
+                </div>
+            </div>
+            
+            <!-- Form Actions -->
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                <a href="{{ url_for('main.candidate_management') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-times me-2"></i>Cancel
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save me-2"></i>Save Scorecard
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Scorecard Summary -->
+{% if scorecard %}
+<div class="enterprise-card mt-4">
+    <div class="enterprise-card-header">
+        <h6 class="enterprise-card-title mb-0">
+            <i class="fas fa-chart-bar me-2" aria-hidden="true"></i>Scorecard Summary
+        </h6>
+    </div>
+    <div class="enterprise-card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <h6>Rating Breakdown</h6>
+                <div class="mb-2">
+                    <small>Technical Skills: </small>
+                    <span class="badge bg-{{ scorecard.get_rating_color(scorecard.technical_skills) }}">
+                        {{ scorecard.technical_skills }}/5
+                    </span>
+                </div>
+                <div class="mb-2">
+                    <small>Communication: </small>
+                    <span class="badge bg-{{ scorecard.get_rating_color(scorecard.communication) }}">
+                        {{ scorecard.communication }}/5
+                    </span>
+                </div>
+                <div class="mb-2">
+                    <small>Problem Solving: </small>
+                    <span class="badge bg-{{ scorecard.get_rating_color(scorecard.problem_solving) }}">
+                        {{ scorecard.problem_solving }}/5
+                    </span>
+                </div>
+                <div class="mb-2">
+                    <small>Cultural Fit: </small>
+                    <span class="badge bg-{{ scorecard.get_rating_color(scorecard.cultural_fit) }}">
+                        {{ scorecard.cultural_fit }}/5
+                    </span>
+                </div>
+                <div class="mb-2">
+                    <small>Experience Relevance: </small>
+                    <span class="badge bg-{{ scorecard.get_rating_color(scorecard.experience_relevance) }}">
+                        {{ scorecard.experience_relevance }}/5
+                    </span>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <h6>Decision</h6>
+                <div class="mb-2">
+                    <strong>Recommendation: </strong>
+                    <span class="badge bg-{% if scorecard.recommendation == 'strong_hire' %}success{% elif scorecard.recommendation == 'hire' %}success{% elif scorecard.recommendation == 'maybe' %}warning{% else %}danger{% endif %}">
+                        {{ scorecard.recommendation.replace('_', ' ').title() if scorecard.recommendation else 'Not specified' }}
+                    </span>
+                </div>
+                {% if scorecard.salary_expectation %}
+                <div class="mb-2">
+                    <strong>Salary Expectation: </strong>{{ scorecard.salary_expectation }}
+                </div>
+                {% endif %}
+                {% if scorecard.availability %}
+                <div class="mb-2">
+                    <strong>Availability: </strong>{{ scorecard.availability }}
+                </div>
+                {% endif %}
+                <div class="mb-2">
+                    <small class="text-muted">Last updated: {{ scorecard.updated_at.strftime('%B %d, %Y at %I:%M %p') }}</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block head %}
+{{ super() }}
+<style>
+.rating-input {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    margin-bottom: 0.5rem;
+}
+
+.rating-input input[type="radio"] {
+    display: none;
+}
+
+.rating-input label {
+    font-size: 1.5rem;
+    color: #ddd;
+    cursor: pointer;
+    transition: color 0.2s;
+    margin-right: 0.25rem;
+}
+
+.rating-input input[type="radio"]:checked ~ label,
+.rating-input label:hover,
+.rating-input label:hover ~ label {
+    color: #ffc107;
+}
+
+.rating-input input[type="radio"]:checked ~ label {
+    color: #ffc107;
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-calculate overall rating based on other ratings
+    const ratingInputs = document.querySelectorAll('input[name="technical_skills"], input[name="communication"], input[name="problem_solving"], input[name="cultural_fit"], input[name="experience_relevance"]');
+    const overallInputs = document.querySelectorAll('input[name="overall_rating"]');
+    
+    function calculateOverallRating() {
+        let total = 0;
+        let count = 0;
+        
+        ratingInputs.forEach(input => {
+            if (input.checked) {
+                total += parseInt(input.value);
+                count++;
+            }
+        });
+        
+        if (count > 0) {
+            const average = Math.round(total / count);
+            overallInputs.forEach(input => {
+                input.checked = false;
+                if (parseInt(input.value) === average) {
+                    input.checked = true;
+                }
+            });
+        }
+    }
+    
+    ratingInputs.forEach(input => {
+        input.addEventListener('change', calculateOverallRating);
+    });
+    
+    // Form validation
+    const form = document.querySelector('.needs-validation');
+    form.addEventListener('submit', function(event) {
+        if (!form.checkValidity()) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+        form.classList.add('was-validated');
+    });
+});
+</script>
+{% endblock %}

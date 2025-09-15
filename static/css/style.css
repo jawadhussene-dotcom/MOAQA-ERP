@@ -396,3 +396,12 @@ body {
 ::-webkit-scrollbar-thumb:hover {
     background: var(--secondary-blue);
 }
+
+/* Jobseeker Sidebar */
+.js-sidebar { transition: transform .25s ease, width .25s ease; }
+.js-nav .js-nav-link i { width: 20px; text-align: center; }
+
+@media (max-width: 767.98px) {
+    .js-sidebar.collapse:not(.show) { display: block; transform: translateX(-100%); position: fixed; z-index: 1040; top: 56px; left: 0; bottom: 0; width: 260px; background: #fff; box-shadow: 2px 0 10px rgba(0,0,0,.1); }
+    .js-sidebar.collapse.show { transform: translateX(0); }
+}

@@ -1,251 +1,272 @@
-{% extends "base.html" %}
+{% extends "jobseeker/base_jobseeker.html" %}
 
 {% block title %}Job Seeker Dashboard - MOAQA{% endblock %}
 
-{% block content %}
+{% block header_actions %}
+<a href="{{ url_for('main.jobs') }}" class="btn btn-primary">
+    <i class="fas fa-search me-2"></i>Find Jobs
+</a>
+{% endblock %}
+
+{% block js_content %}
 <!-- Dashboard Header -->
-<div class="dashboard-header">
+<div class="dashboard-header mb-3" id="overview" role="region" aria-label="Overview">
     <div class="container">
         <div class="row">
             <div class="col-md-8">
-                <h1><i class="fas fa-user me-2"></i>Welcome, {{ jobseeker.full_name }}</h1>
-                <p class="mb-0">Track your applications and discover new opportunities</p>
+                <h1><i class="fas fa-user me-2" aria-hidden="true"></i>Welcome, {{ jobseeker.full_name }}</h1>
+                <p class="mb-0">Your applications, interviews, and job matches in one place</p>
             </div>
-            <div class="col-md-4 text-end">
+            <div class="col-md-4 text-end d-none d-md-block">
                 <a href="{{ url_for('main.jobs') }}" class="btn btn-light btn-lg">
-                    <i class="fas fa-search me-2"></i>Find Jobs
+                    <i class="fas fa-search me-2" aria-hidden="true"></i>Find Jobs
                 </a>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Statistics Cards -->
-<div class="container">
-    <div class="row g-4 mb-5">
-        <div class="col-lg-3 col-md-6">
-            <div class="stats-card">
-                <div class="stats-number">{{ applications|length }}</div>
-                <div class="stats-label">Applications Submitted</div>
-            </div>
-        </div>
-        <div class="col-lg-3 col-md-6">
-            <div class="stats-card">
-                <div class="stats-number">{{ applications|selectattr('status', 'equalto', 'shortlisted')|list|length }}</div>
-                <div class="stats-label">Shortlisted</div>
-                {% if applications|selectattr('status', 'equalto', 'shortlisted')|list|length > 0 %}
-                <div class="mt-2">
-                    <span class="badge bg-success">Great!</span>
-                </div>
-                {% endif %}
-            </div>
-        </div>
-        <div class="col-lg-3 col-md-6">
-            <div class="stats-card">
-                <div class="stats-number">{{ applications|selectattr('status', 'equalto', 'reviewed')|list|length }}</div>
-                <div class="stats-label">Under Review</div>
-            </div>
-        </div>
-        <div class="col-lg-3 col-md-6">
-            <div class="stats-card">
-                <div class="stats-number">{{ applications|selectattr('interview_scheduled', 'defined')|list|length }}</div>
-                <div class="stats-label">Interviews Scheduled</div>
-                {% if applications|selectattr('interview_scheduled', 'defined')|list|length > 0 %}
-                <div class="mt-2">
-                    <span class="badge bg-info">Upcoming</span>
-                </div>
-                {% endif %}
-            </div>
-        </div>
-    </div>
-
-    <!-- Quick Actions -->
-    <div class="row mb-5">
+<!-- Statistics Overview -->
+<div class="container mb-4">
+    <div class="row g-4">
         <div class="col-12">
             <div class="card">
-                <div class="card-header">
-                    <h4><i class="fas fa-rocket me-2"></i>Quick Actions</h4>
+                <div class="card-header d-flex align-items-center justify-content-between">
+                    <h4 class="mb-0"><i class="fas fa-chart-pie me-2" aria-hidden="true"></i>Applications Overview</h4>
                 </div>
                 <div class="card-body">
-                    <div class="row g-3">
-                        <div class="col-lg-3 col-md-6">
-                            <a href="{{ url_for('main.jobs') }}" class="btn btn-primary w-100">
-                                <i class="fas fa-search me-2"></i>Browse Jobs
-                            </a>
+                    <div class="row g-3 mb-4">
+                        <div class="col-6 col-md-4 col-lg-2">
+                            <div class="stats-card text-center p-3 h-100">
+                                <div class="stats-number h3 mb-1 text-primary">{{ status_counts.applied }}</div>
+                                <div class="stats-label small text-muted">Applied</div>
+                            </div>
                         </div>
-                        <div class="col-lg-3 col-md-6">
-                            <button class="btn btn-outline-primary w-100">
-                                <i class="fas fa-user-edit me-2"></i>Update Profile
-                            </button>
+                        <div class="col-6 col-md-4 col-lg-2">
+                            <div class="stats-card text-center p-3 h-100">
+                                <div class="stats-number h3 mb-1 text-info">{{ status_counts.shortlisted }}</div>
+                                <div class="stats-label small text-muted">Shortlisted</div>
+                            </div>
                         </div>
-                        <div class="col-lg-3 col-md-6">
-                            <button class="btn btn-outline-info w-100">
-                                <i class="fas fa-file-upload me-2"></i>Update Resume
-                            </button>
+                        <div class="col-6 col-md-4 col-lg-2">
+                            <div class="stats-card text-center p-3 h-100">
+                                <div class="stats-number h3 mb-1 text-warning">{{ status_counts.interview }}</div>
+                                <div class="stats-label small text-muted">Interview</div>
+                            </div>
                         </div>
-                        <div class="col-lg-3 col-md-6">
-                            <a href="{{ url_for('main.jobs', keyword=jobseeker.skills.split(',')[0] if jobseeker.skills else '') }}" 
-                               class="btn btn-outline-success w-100">
-                                <i class="fas fa-bullseye me-2"></i>Recommended Jobs
-                            </a>
+                        <div class="col-6 col-md-4 col-lg-2">
+                            <div class="stats-card text-center p-3 h-100">
+                                <div class="stats-number h3 mb-1 text-success">{{ status_counts.offer }}</div>
+                                <div class="stats-label small text-muted">Offer</div>
+                            </div>
                         </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Profile Summary -->
-    <div class="row mb-5">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h4><i class="fas fa-id-card me-2"></i>Profile Summary</h4>
-                    <button class="btn btn-sm btn-outline-primary">
-                        <i class="fas fa-edit me-1"></i>Edit Profile
-                    </button>
-                </div>
-                <div class="card-body">
-                    <div class="row">
-                        <div class="col-md-6">
-                            <p><strong>Email:</strong> {{ current_user.email }}</p>
-                            <p><strong>Phone:</strong> {{ jobseeker.phone or 'Not provided' }}</p>
-                            <p><strong>Location:</strong> {{ jobseeker.location or 'Not specified' }}</p>
+                        <div class="col-6 col-md-4 col-lg-2">
+                            <div class="stats-card text-center p-3 h-100">
+                                <div class="stats-number h3 mb-1 text-success">{{ status_counts.hired }}</div>
+                                <div class="stats-label small text-muted">Hired</div>
+                            </div>
                         </div>
-                        <div class="col-md-6">
-                            <p><strong>Resume:</strong> 
-                                {% if jobseeker.resume_filename %}
-                                    <span class="text-success">
-                                        <i class="fas fa-check me-1"></i>{{ jobseeker.resume_filename }}
-                                    </span>
-                                {% else %}
-                                    <span class="text-warning">
-                                        <i class="fas fa-exclamation-triangle me-1"></i>No resume uploaded
-                                    </span>
-                                {% endif %}
-                            </p>
-                            <p><strong>LinkedIn:</strong> {{ jobseeker.linkedin_url or 'Not provided' }}</p>
-                            <p><strong>Portfolio:</strong> {{ jobseeker.portfolio_url or 'Not provided' }}</p>
+                        <div class="col-6 col-md-4 col-lg-2">
+                            <div class="stats-card text-center p-3 h-100">
+                                <div class="stats-number h3 mb-1 text-danger">{{ status_counts.rejected }}</div>
+                                <div class="stats-label small text-muted">Rejected</div>
+                            </div>
                         </div>
                     </div>
-                    
-                    {% if jobseeker.skills %}
-                    <div class="mt-3">
-                        <strong>Skills:</strong><br>
-                        {% for skill in jobseeker.skills.split(',')[:10] %}
-                        <span class="badge bg-primary me-1 mb-1">{{ skill.strip() }}</span>
-                        {% endfor %}
-                        {% if jobseeker.skills.split(',')|length > 10 %}
-                        <span class="text-muted">+{{ jobseeker.skills.split(',')|length - 10 }} more</span>
-                        {% endif %}
+                    <div class="chart-container" style="position: relative; height: 300px; width: 100%;">
+                        <canvas id="appsStatusChart" aria-label="Application status chart" role="img"></canvas>
                     </div>
-                    {% endif %}
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Application History -->
-    <div class="row">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h4><i class="fas fa-history me-2"></i>Application History</h4>
-                    <div class="btn-group btn-group-sm">
-                        <button class="btn btn-outline-primary active" data-filter="all">All</button>
-                        <button class="btn btn-outline-info" data-filter="new">New</button>
-                        <button class="btn btn-outline-warning" data-filter="reviewed">Reviewed</button>
-                        <button class="btn btn-outline-success" data-filter="shortlisted">Shortlisted</button>
-                        <button class="btn btn-outline-danger" data-filter="rejected">Rejected</button>
-                    </div>
-                </div>
-                <div class="card-body">
-                    {% if applications %}
-                    <div class="table-responsive">
-                        <table class="table table-hover">
-                            <thead>
-                                <tr>
-                                    <th>Job Title</th>
-                                    <th>Company</th>
-                                    <th>Applied Date</th>
-                                    <th>Status</th>
-                                    <th>Interview</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for application in applications %}
-                                <tr class="application-row" data-status="{{ application.status }}">
-                                    <td>
-                                        <strong>{{ application.job.title }}</strong>
-                                        <br><small class="text-muted">{{ application.job.location or 'Remote' }}</small>
-                                    </td>
-                                    <td>
-                                        {{ application.job.enterprise.company_name }}
-                                        <br><small class="text-muted">{{ application.job.enterprise.industry or 'General' }}</small>
-                                    </td>
-                                    <td>{{ application.applied_at.strftime('%b %d, %Y') }}</td>
-                                    <td>
-                                        <span class="status-badge status-{{ application.status }}">
-                                            {{ application.status.title() }}
-                                        </span>
-                                    </td>
-                                    <td>
-                                        {% if application.interview_scheduled %}
-                                        <span class="badge bg-info">
-                                            <i class="fas fa-calendar me-1"></i>
-                                            {{ application.interview_scheduled.strftime('%b %d, %Y') }}
-                                        </span>
-                                        {% else %}
-                                        <span class="text-muted">Not scheduled</span>
-                                        {% endif %}
-                                    </td>
-                                    <td>
-                                        <div class="btn-group btn-group-sm">
-                                            {% if application.job.status == 'approved' %}
-                                            <a href="{{ url_for('main.job_detail', job_id=application.job.id) }}" 
-                                               class="btn btn-outline-primary" target="_blank"
-                                               data-bs-toggle="tooltip" title="View Job">
-                                                <i class="fas fa-eye"></i>
-                                            </a>
-                                            {% endif %}
-                                            {% if application.notes %}
-                                            <button class="btn btn-outline-info" data-bs-toggle="modal" 
-                                                    data-bs-target="#notesModal" data-notes="{{ application.notes }}"
-                                                    data-bs-toggle="tooltip" title="View Notes">
-                                                <i class="fas fa-sticky-note"></i>
-                                            </button>
-                                            {% endif %}
-                                        </div>
-                                    </td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
-                    {% else %}
-                    <div class="text-center py-5">
-                        <i class="fas fa-search fa-3x text-muted mb-3"></i>
-                        <h3>No Applications Yet</h3>
-                        <p class="text-muted mb-4">Start your job search and apply for positions that match your skills.</p>
-                        <a href="{{ url_for('main.jobs') }}" class="btn btn-primary">
-                            <i class="fas fa-search me-2"></i>Browse Available Jobs
-                        </a>
-                    </div>
-                    {% endif %}
                 </div>
             </div>
         </div>
     </div>
 </div>
 
+<!-- Recommended Jobs (unchanged) -->
+<div class="row mb-4" id="recommended">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <h4 class="mb-0"><i class="fas fa-bullseye me-2" aria-hidden="true"></i>Recommended Jobs</h4>
+                <small class="text-muted">Based on your skills{% if jobseeker.location %} and location{% endif %}</small>
+            </div>
+            <div class="card-body">
+                {% if rec_jobs.items %}
+                <div class="row g-3">
+                    {% for job in rec_jobs.items %}
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <a href="{{ url_for('main.job_detail', job_id=job.id) }}" class="job-title">
+                                    <h5 class="mb-1">{{ job.title }}</h5>
+                                </a>
+                                <div class="job-meta mb-2">
+                                    <i class="fas fa-building me-1" aria-hidden="true"></i>{{ job.enterprise.company_name }}
+                                    <span class="ms-2"><i class="fas fa-location-dot me-1" aria-hidden="true"></i>{{ job.location or 'Remote' }}</span>
+                                </div>
+                                <p class="text-muted mb-3" style="min-height: 3.5em; overflow: hidden;">{{ (job.description or '')[:150] }}{% if (job.description or '')|length > 150 %}...{% endif %}</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="badge bg-light text-dark">{{ job.job_type|replace('-', ' ')|title }}</span>
+                                    <a class="btn btn-sm btn-primary" href="{{ url_for('main.job_detail', job_id=job.id) }}">View</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Pagination -->
+                <nav class="mt-3" aria-label="Recommended jobs pagination">
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item {% if not rec_jobs.has_prev %}disabled{% endif %}">
+                            <a class="page-link" href="{{ url_for('main.jobseeker_dashboard', rec_page=rec_jobs.prev_num) }}#recommended" aria-label="Previous">
+                                <span aria-hidden="true">&laquo;</span>
+                            </a>
+                        </li>
+                        {% for p in range(1, rec_jobs.pages + 1) %}
+                        <li class="page-item {% if rec_jobs.page == p %}active{% endif %}">
+                            <a class="page-link" href="{{ url_for('main.jobseeker_dashboard', rec_page=p) }}#recommended">{{ p }}</a>
+                        </li>
+                        {% endfor %}
+                        <li class="page-item {% if not rec_jobs.has_next %}disabled{% endif %}">
+                            <a class="page-link" href="{{ url_for('main.jobseeker_dashboard', rec_page=rec_jobs.next_num) }}#recommended" aria-label="Next">
+                                <span aria-hidden="true">&raquo;</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+                {% else %}
+                <div class="text-center text-muted py-4">
+                    <i class="fas fa-bullseye fa-2x mb-2" aria-hidden="true"></i>
+                    <div>No recommendations yet. Add skills to your profile to get better matches.</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Application Tracking Timeline -->
+<div class="row" id="applications">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex flex-wrap align-items-center justify-content-between">
+                <h4 class="mb-2 mb-md-0"><i class="fas fa-stream me-2" aria-hidden="true"></i>Application Tracking</h4>
+                <div class="d-flex gap-2">
+                    <input class="form-control form-control-sm" style="max-width:200px" placeholder="Filter job" id="fltJob">
+                    <input class="form-control form-control-sm" style="max-width:200px" placeholder="Filter company" id="fltCompany">
+                    <select class="form-select form-select-sm" style="max-width:180px" id="fltStatus">
+                        <option value="">All statuses</option>
+                        <option value="new">Applied</option>
+                        <option value="reviewed">Reviewed</option>
+                        <option value="shortlisted">Shortlisted</option>
+                        <option value="interview">Interview</option>
+                        <option value="hired">Hired</option>
+                        <option value="rejected">Rejected</option>
+                    </select>
+                    <button class="btn btn-sm btn-outline-primary" id="fltApply">Apply</button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div id="timeline" class="timeline"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Existing table (fallback) -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4><i class="fas fa-history me-2" aria-hidden="true"></i>Application History</h4>
+                <div class="btn-group btn-group-sm" role="group" aria-label="Filter applications">
+                    <button class="btn btn-outline-primary active" data-filter="all">All</button>
+                    <button class="btn btn-outline-info" data-filter="new">New</button>
+                    <button class="btn btn-outline-warning" data-filter="reviewed">Reviewed</button>
+                    <button class="btn btn-outline-success" data-filter="shortlisted">Shortlisted</button>
+                    <button class="btn btn-outline-danger" data-filter="rejected">Rejected</button>
+                </div>
+            </div>
+            <div class="card-body">
+                {% if applications %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Job Title</th>
+                                <th>Company</th>
+                                <th>Applied Date</th>
+                                <th>Status</th>
+                                <th>Interview</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for application in applications %}
+                            <tr class="application-row" data-status="{{ application.status }}">
+                                <td>
+                                    <strong>{{ application.job.title }}</strong>
+                                    <br><small class="text-muted">{{ application.job.location or 'Remote' }}</small>
+                                </td>
+                                <td>
+                                    {{ application.job.enterprise.company_name }}
+                                    <br><small class="text-muted">{{ application.job.enterprise.industry or 'General' }}</small>
+                                </td>
+                                <td>{{ application.applied_at.strftime('%b %d, %Y') }}</td>
+                                <td>
+                                    <span class="status-badge status-{{ application.status }}">
+                                        {{ application.status.title() }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="text-muted">-</span>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group" aria-label="Row actions">
+                                        {% if application.job.status == 'approved' %}
+                                        <a href="{{ url_for('main.job_detail', job_id=application.job.id) }}" 
+                                           class="btn btn-outline-primary" target="_blank"
+                                           data-bs-toggle="tooltip" title="View Job">
+                                            <i class="fas fa-eye" aria-hidden="true"></i>
+                                        </a>
+                                        {% endif %}
+                                        {% if application.notes %}
+                                        <button class="btn btn-outline-info" data-bs-toggle="modal" 
+                                                data-bs-target="#notesModal" data-notes="{{ application.notes }}"
+                                                title="View Notes">
+                                            <i class="fas fa-sticky-note" aria-hidden="true"></i>
+                                        </button>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-search fa-3x text-muted mb-3" aria-hidden="true"></i>
+                    <h3>No Applications Yet</h3>
+                    <p class="text-muted mb-4">Start your job search and apply for positions that match your skills.</p>
+                    <a href="{{ url_for('main.jobs') }}" class="btn btn-primary">
+                        <i class="fas fa-search me-2" aria-hidden="true"></i>Browse Available Jobs
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Notes Modal -->
-<div class="modal fade" id="notesModal" tabindex="-1">
+<div class="modal fade" id="notesModal" tabindex="-1" aria-labelledby="notesModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Application Notes</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <h5 class="modal-title" id="notesModalLabel">Application Notes</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <p id="notesContent"></p>
@@ -256,10 +277,74 @@
         </div>
     </div>
 </div>
+{% endblock %}
 
+{% block scripts %}
+{{ super() }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
+(function() {
+    const ctx = document.getElementById('appsStatusChart');
+    if (!ctx) return;
+    const data = {
+        labels: ['Applied', 'Shortlisted', 'Interview', 'Offer', 'Hired', 'Rejected'],
+        datasets: [{
+            label: 'Applications',
+            data: [
+                {{ status_counts.applied|default(0) }},
+                {{ status_counts.shortlisted|default(0) }},
+                {{ status_counts.interview|default(0) }},
+                {{ status_counts.offer|default(0) }},
+                {{ status_counts.hired|default(0) }},
+                {{ status_counts.rejected|default(0) }}
+            ],
+            backgroundColor: [
+                'rgba(0, 123, 255, 0.2)',
+                'rgba(40, 167, 69, 0.2)',
+                'rgba(23, 162, 184, 0.2)',
+                'rgba(102, 16, 242, 0.2)',
+                'rgba(32, 201, 151, 0.2)',
+                'rgba(220, 53, 69, 0.2)'
+            ],
+            borderColor: [
+                'rgb(0, 123, 255)',
+                'rgb(40, 167, 69)',
+                'rgb(23, 162, 184)',
+                'rgb(102, 16, 242)',
+                'rgb(32, 201, 151)',
+                'rgb(220, 53, 69)'
+            ],
+            borderWidth: 2,
+            tension: .3,
+            fill: true,
+        }]
+    };
+    new Chart(ctx, {
+        type: 'bar',
+        data: data,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+    });
+})();
+
+// Timeline functionality
+function loadTimeline() {
+    const timeline = document.getElementById('timeline');
+    if (!timeline) return;
+    
+    // For now, show a message that timeline is coming soon
+    timeline.innerHTML = '<div class="text-center text-muted py-4"><i class="fas fa-clock fa-2x mb-2"></i><div>Timeline view coming soon</div></div>';
+}
+
+// Filter functionality
 document.addEventListener('DOMContentLoaded', function() {
-    // Application status filter
+    loadTimeline();
+    
+    // Application filter buttons
     const filterButtons = document.querySelectorAll('[data-filter]');
     const applicationRows = document.querySelectorAll('.application-row');
     
@@ -273,8 +358,7 @@ document.addEventListener('DOMContentLoaded', function() {
             
             // Filter rows
             applicationRows.forEach(row => {
-                const status = row.getAttribute('data-status');
-                if (filter === 'all' || status === filter) {
+                if (filter === 'all' || row.getAttribute('data-status') === filter) {
                     row.style.display = '';
                 } else {
                     row.style.display = 'none';
@@ -283,15 +367,112 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
     
-    // Notes modal
+    // Advanced filter functionality
+    const fltApply = document.getElementById('fltApply');
+    const fltJob = document.getElementById('fltJob');
+    const fltCompany = document.getElementById('fltCompany');
+    const fltStatus = document.getElementById('fltStatus');
+    
+    if (fltApply) {
+        fltApply.addEventListener('click', function() {
+            const jobFilter = fltJob ? fltJob.value.toLowerCase() : '';
+            const companyFilter = fltCompany ? fltCompany.value.toLowerCase() : '';
+            const statusFilter = fltStatus ? fltStatus.value : '';
+            
+            applicationRows.forEach(row => {
+                const jobTitle = row.querySelector('td:first-child strong').textContent.toLowerCase();
+                const companyName = row.querySelector('td:nth-child(2)').textContent.toLowerCase();
+                const status = row.getAttribute('data-status');
+                
+                const jobMatch = !jobFilter || jobTitle.includes(jobFilter);
+                const companyMatch = !companyFilter || companyName.includes(companyFilter);
+                const statusMatch = !statusFilter || status === statusFilter;
+                
+                if (jobMatch && companyMatch && statusMatch) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+    }
+    
+    // Notes modal functionality
     const notesModal = document.getElementById('notesModal');
-    if (notesModal) {
+    const notesContent = document.getElementById('notesContent');
+    
+    if (notesModal && notesContent) {
         notesModal.addEventListener('show.bs.modal', function(event) {
             const button = event.relatedTarget;
             const notes = button.getAttribute('data-notes');
-            document.getElementById('notesContent').textContent = notes;
+            notesContent.textContent = notes || 'No notes available.';
         });
     }
 });
 </script>
+<style>
+.timeline { position: relative; }
+.timeline:before { content:''; position:absolute; left:5px; top:0; bottom:0; width:2px; background:#e9ecef; }
+.timeline > div { position: relative; padding-left: 24px; }
+
+.stats-card {
+    background: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    min-height: 80px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.stats-card:hover {
+    background: #e9ecef;
+    border-color: #dee2e6;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.stats-number {
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.stats-label {
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.chart-container {
+    background: #fff;
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+@media (max-width: 768px) {
+    .stats-card {
+        min-height: 70px;
+    }
+    
+    .stats-number {
+        font-size: 1.5rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .stats-card {
+        min-height: 60px;
+        padding: 0.75rem !important;
+    }
+    
+    .stats-number {
+        font-size: 1.25rem;
+    }
+    
+    .stats-label {
+        font-size: 0.75rem;
+    }
+}
+</style>
 {% endblock %}

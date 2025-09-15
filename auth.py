@@ -61,13 +61,22 @@ def enterprise_register():
         username = request.form['username']
         email = request.form['email']
         password = request.form['password']
+        confirm_password = request.form['confirm_password']
         
         # Enterprise data
         company_name = request.form['company_name']
         contact_person = request.form['contact_person']
         industry = request.form['industry']
-        address = request.form['address']
         phone = request.form.get('phone', '')
+        
+        # Address data
+        office_no = request.form.get('office_no', '')
+        building = request.form.get('building', '')
+        street = request.form.get('street', '')
+        city = request.form.get('city', '')
+        zip_code = request.form.get('zip_code', '')
+        state = request.form.get('state', '')
+        country = request.form.get('country', '')
         
         # Validation
         if User.query.filter_by(username=username).first():
@@ -76,6 +85,11 @@ def enterprise_register():
         
         if User.query.filter_by(email=email).first():
             flash('Email already exists.', 'error')
+            return render_template('auth/enterprise_register.html')
+        
+        # Password confirmation validation
+        if password != confirm_password:
+            flash('Passwords do not match.', 'error')
             return render_template('auth/enterprise_register.html')
         
         # Create user
@@ -94,8 +108,14 @@ def enterprise_register():
             company_name=company_name,
             contact_person=contact_person,
             industry=industry,
-            address=address,
-            phone=phone
+            phone=phone,
+            office_no=office_no,
+            building=building,
+            street=street,
+            city=city,
+            zip_code=zip_code,
+            state=state,
+            country=country
         )
         db.session.add(enterprise)
         db.session.commit()
@@ -129,13 +149,14 @@ def jobseeker_register():
         username = request.form['username']
         email = request.form['email']
         password = request.form['password']
-        
-        # Job seeker data
+        confirm_password = request.form['confirm_password']
         full_name = request.form['full_name']
-        phone = request.form['phone']
-        skills = request.form.get('skills', '')
-        education = request.form.get('education', '')
-        experience = request.form.get('experience', '')
+        
+        # Job seeker data - simplified registration
+        phone = ''  # Empty phone number
+        skills = ''  # Empty skills
+        education = ''  # Empty education
+        experience = ''  # Empty experience
         
         # Validation
         if User.query.filter_by(username=username).first():
@@ -146,28 +167,23 @@ def jobseeker_register():
             flash('Email already exists.', 'error')
             return render_template('auth/jobseeker_register.html')
         
-        # Handle resume upload
+        # Password confirmation validation
+        if password != confirm_password:
+            flash('Passwords do not match.', 'error')
+            return render_template('auth/jobseeker_register.html')
+        
+        # Username and Full Name letters in password validation
+        all_name_letters = ''.join([c for c in (username + ' ' + full_name).lower() if c.isalpha()])
+        password_lower = password.lower()
+        has_name_letters = any(letter in password_lower for letter in all_name_letters)
+        
+        if not has_name_letters:
+            flash('Password must contain letters from your username or full name.', 'error')
+            return render_template('auth/jobseeker_register.html')
+        
+        # No resume upload in simplified registration
         resume_filename = None
         resume_encrypted_path = None
-        
-        if 'resume' in request.files:
-            file = request.files['resume']
-            if file and file.filename and allowed_file(file.filename):
-                filename = secure_filename(file.filename)
-                timestamp = datetime.utcnow().strftime('%Y%m%d_%H%M%S_')
-                resume_filename = timestamp + filename
-                
-                # Save and encrypt file
-                file_path = os.path.join(current_app.config['UPLOAD_FOLDER'], resume_filename)
-                file.save(file_path)
-                
-                try:
-                    resume_encrypted_path = encrypt_file(file_path)
-                    os.remove(file_path)  # Remove original file
-                except Exception as e:
-                    current_app.logger.error(f"Failed to encrypt resume: {e}")
-                    flash('Failed to process resume. Please try again.', 'error')
-                    return render_template('auth/jobseeker_register.html')
         
         # Create user
         user = User(
@@ -219,5 +235,4 @@ def jobseeker_login():
 @login_required
 def logout():
     logout_user()
-    flash('You have been logged out.', 'info')
     return redirect(url_for('main.index'))
